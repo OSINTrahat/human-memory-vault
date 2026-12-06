@@ -52,7 +52,9 @@
   .nav-links a.cta:hover { background: var(--accent-dark); color: #fff; }
 
   /* ---------- hero ---------- */
-  .hero { padding: 84px 0 64px; text-align: center; }
+  .hero { position: relative; overflow: hidden; padding: 84px 0 64px; text-align: center; }
+  #hex-bg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; }
+  .hero .wrap { position: relative; z-index: 1; }
   .chain-motif { display: block; margin: 0 auto 20px; }
   .eyebrow {
     display: inline-block; font-size: 0.78em; font-weight: 700; letter-spacing: 0.09em;
@@ -211,6 +213,7 @@
 
 <main id="top">
 <section class="hero">
+  <canvas id="hex-bg" aria-hidden="true"></canvas>
   <div class="wrap">
     <svg class="chain-motif" width="120" height="24" viewBox="0 0 120 24" role="img" aria-label="Three records linked into a chain">
       <line x1="12" y1="12" x2="108" y2="12" stroke="#0d9488" stroke-width="1.5" opacity="0.35"/>
@@ -557,5 +560,103 @@
 </footer>
 
 <script src="bundle.js"></script>
+<script>
+/* Hexagon background (animate-ui hexagon idea, re-implemented in vanilla JS —
+   no framework, no dependency, fully offline). A quiet grid of hexagons fills
+   the hero; a hovered hexagon lights up instantly and fades back over 1s,
+   leaving a trail. Hover only applies on devices that can hover, so a tap
+   leaves nothing lit. Nothing loops: the animation runs only while a cell
+   is fading. Reduced motion keeps the fade — it is a colour change, not
+   movement. */
+(function () {
+  var hero = document.querySelector('.hero');
+  var canvas = document.getElementById('hex-bg');
+  if (!hero || !canvas || !canvas.getContext) return;
+  var ctx = canvas.getContext('2d');
+  var canHover = window.matchMedia('(hover: hover)').matches;
+
+  var SIZE = 43;                 /* hex radius; width = sqrt(3)*SIZE ~ 75px */
+  var W = Math.sqrt(3) * SIZE;   /* column spacing */
+  var H = 1.5 * SIZE;            /* row spacing */
+  var cells = [];                /* {x, y, key} */
+  var lit = new Map();           /* key -> litUntil (ms timestamp) */
+  var raf = 0;
+  var dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+  function build() {
+    var rect = hero.getBoundingClientRect();
+    if (rect.width < 2 || rect.height < 2) return;
+    canvas.width = Math.round(rect.width * dpr);
+    canvas.height = Math.round(rect.height * dpr);
+    canvas.style.width = rect.width + 'px';
+    canvas.style.height = rect.height + 'px';
+    cells = [];
+    var col = 0;
+    for (var x = W / 2; x < rect.width + W; x += W, col++) {
+      var yOff = (col % 2 === 1) ? H / 2 : 0;
+      for (var y = H / 2 + yOff; y < rect.height + H; y += H) {
+        cells.push({ x: x, y: y, key: col + ':' + Math.round(y) });
+      }
+    }
+    draw(performance.now());
+  }
+
+  function hexPath(cx, cy, r) {
+    ctx.beginPath();
+    for (var i = 0; i < 6; i++) {
+      var a = Math.PI / 180 * (60 * i - 30); /* pointy-top */
+      var px = cx + r * Math.cos(a), py = cy + r * Math.sin(a);
+      if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    }
+    ctx.closePath();
+  }
+
+  function draw(now) {
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    var anyLit = false;
+    for (var i = 0; i < cells.length; i++) {
+      var c = cells[i];
+      var remain = (lit.get(c.key) || 0) - now;
+      hexPath(c.x, c.y, SIZE - 2);
+      if (remain > 0) {
+        var t = remain / 1000; /* 1 -> 0 over 1s */
+        anyLit = true;
+        ctx.fillStyle = 'rgba(13, 148, 136,' + (0.14 * t).toFixed(3) + ')';
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(13, 148, 136,' + (0.45 * t).toFixed(3) + ')';
+      } else {
+        ctx.strokeStyle = '#e8eef4';
+      }
+      ctx.lineWidth = 1;
+      ctx.stroke();
+    }
+    raf = anyLit ? requestAnimationFrame(draw) : 0;
+  }
+
+  function lightAt(clientX, clientY) {
+    var rect = hero.getBoundingClientRect();
+    var px = clientX - rect.left, py = clientY - rect.top;
+    var best = null, bestD = Infinity;
+    for (var i = 0; i < cells.length; i++) {
+      var dx = cells[i].x - px, dy = cells[i].y - py;
+      var d = dx * dx + dy * dy;
+      if (d < bestD) { bestD = d; best = cells[i]; }
+    }
+    var r = SIZE * 0.95;
+    if (best && bestD < r * r) {
+      lit.set(best.key, performance.now() + 1000);
+      if (!raf) raf = requestAnimationFrame(draw);
+    }
+  }
+
+  if (canHover) {
+    hero.addEventListener('pointermove', function (e) { lightAt(e.clientX, e.clientY); });
+  }
+  window.addEventListener('resize', build);
+  if (window.ResizeObserver) new ResizeObserver(build).observe(hero);
+  build();
+})();
+</script>
 </body>
 </html>
