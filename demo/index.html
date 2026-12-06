@@ -52,9 +52,10 @@
   .nav-links a.cta:hover { background: var(--accent-dark); color: #fff; }
 
   /* ---------- hero ---------- */
-  .hero { position: relative; overflow: hidden; padding: 84px 0 64px; text-align: center; }
-  #hex-bg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; }
+  .hero { position: relative; padding: 84px 0 64px; text-align: center; }
+  #hex-bg { position: fixed; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; z-index: 0; }
   .hero .wrap { position: relative; z-index: 1; }
+  main, footer { position: relative; z-index: 1; }
   .chain-motif { display: block; margin: 0 auto 20px; }
   .eyebrow {
     display: inline-block; font-size: 0.78em; font-weight: 700; letter-spacing: 0.09em;
@@ -103,7 +104,7 @@
   .feature-card p { margin: 0; color: var(--muted); font-size: 0.95em; }
 
   /* ---------- demo ---------- */
-  #demo { background: var(--soft); border-top: 1px solid var(--line); }
+  #demo { background: transparent; border-top: 1px solid var(--line); }
   .demo-card {
     background: #fff; border: 1px solid var(--line); border-radius: var(--radius);
     padding: 22px; margin: 0 0 16px;
@@ -220,6 +221,7 @@
 </style>
 </head>
 <body>
+<canvas id="hex-bg" aria-hidden="true"></canvas>
 <div id="scroll-progress" aria-hidden="true"></div>
 <header class="nav">
   <div class="nav-inner">
@@ -241,7 +243,6 @@
 
 <main id="top">
 <section class="hero">
-  <canvas id="hex-bg" aria-hidden="true"></canvas>
   <div class="wrap">
     <svg class="chain-motif" width="120" height="24" viewBox="0 0 120 24" role="img" aria-label="Three records linked into a chain">
       <line x1="12" y1="12" x2="108" y2="12" stroke="#0d9488" stroke-width="1.5" opacity="0.35"/>
@@ -591,13 +592,12 @@
 <script>
 /* Hexagon background (animate-ui hexagon idea, re-implemented in vanilla JS —
    no framework, no dependency, fully offline). A quiet grid of hexagons fills
-   the hero; a hovered hexagon lights up instantly and fades back over 1s,
+   the whole page, fixed behind everything; a hovered hexagon lights up instantly and fades back over 1s,
    leaving a trail. Hover only applies on devices that can hover, so a tap
    leaves nothing lit. Nothing loops: the animation runs only while a cell
    is fading. Reduced motion keeps the fade — it is a colour change, not
    movement. */
 (function () {
-  var hero = document.querySelector('.hero');
   var canvas = document.getElementById('hex-bg');
   if (!hero || !canvas || !canvas.getContext) return;
   var ctx = canvas.getContext('2d');
@@ -612,17 +612,17 @@
   var dpr = Math.min(window.devicePixelRatio || 1, 2);
 
   function build() {
-    var rect = hero.getBoundingClientRect();
-    if (rect.width < 2 || rect.height < 2) return;
-    canvas.width = Math.round(rect.width * dpr);
-    canvas.height = Math.round(rect.height * dpr);
-    canvas.style.width = rect.width + 'px';
-    canvas.style.height = rect.height + 'px';
+    var w = window.innerWidth, h = window.innerHeight;
+    if (w < 2 || h < 2) return;
+    canvas.width = Math.round(w * dpr);
+    canvas.height = Math.round(h * dpr);
+    canvas.style.width = w + 'px';
+    canvas.style.height = h + 'px';
     cells = [];
     var col = 0;
-    for (var x = W / 2; x < rect.width + W; x += W, col++) {
+    for (var x = W / 2; x < w + W; x += W, col++) {
       var yOff = (col % 2 === 1) ? H / 2 : 0;
-      for (var y = H / 2 + yOff; y < rect.height + H; y += H) {
+      for (var y = H / 2 + yOff; y < h + H; y += H) {
         cells.push({ x: x, y: y, key: col + ':' + Math.round(y) });
       }
     }
@@ -663,8 +663,7 @@
   }
 
   function lightAt(clientX, clientY) {
-    var rect = hero.getBoundingClientRect();
-    var px = clientX - rect.left, py = clientY - rect.top;
+    var px = clientX, py = clientY;
     var best = null, bestD = Infinity;
     for (var i = 0; i < cells.length; i++) {
       var dx = cells[i].x - px, dy = cells[i].y - py;
@@ -679,10 +678,9 @@
   }
 
   if (canHover) {
-    hero.addEventListener('pointermove', function (e) { lightAt(e.clientX, e.clientY); });
+    window.addEventListener('pointermove', function (e) { lightAt(e.clientX, e.clientY); });
   }
   window.addEventListener('resize', build);
-  if (window.ResizeObserver) new ResizeObserver(build).observe(hero);
   build();
 })();
 </script>
