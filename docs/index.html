@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Human-Memory Vault — reference demo</title>
+<style>
+  body { font-family: system-ui, -apple-system, sans-serif; max-width: 860px; margin: 0 auto; padding: 16px; line-height: 1.5; color: #1a1a1a; }
+  h1 { font-size: 1.5em; }
+  h2 { font-size: 1.15em; margin-top: 28px; border-top: 1px solid #ddd; padding-top: 16px; }
+  .warn { background: #fff3cd; border: 1px solid #e6a817; padding: 12px; border-radius: 6px; }
+  .ok { color: #137333; font-weight: bold; }
+  .bad { color: #b3261e; font-weight: bold; }
+  .mono { font-family: ui-monospace, monospace; font-size: 0.85em; word-break: break-all; }
+  .card { border: 1px solid #ddd; border-radius: 6px; padding: 12px; margin: 8px 0; }
+  button { margin: 4px 4px 4px 0; padding: 6px 12px; cursor: pointer; }
+  input, select, textarea { margin: 4px 4px 4px 0; padding: 6px; width: 100%; max-width: 520px; box-sizing: border-box; }
+  label { display: block; margin-top: 8px; font-weight: 600; font-size: 0.9em; }
+  table { border-collapse: collapse; width: 100%; font-size: 0.9em; }
+  th, td { border: 1px solid #ddd; padding: 6px; text-align: left; vertical-align: top; }
+  #log { background: #f6f6f6; border: 1px solid #ddd; border-radius: 6px; padding: 10px; height: 180px; overflow-y: auto; white-space: pre-wrap; font-family: ui-monospace, monospace; font-size: 0.8em; }
+  .phrase { font-family: ui-monospace, monospace; font-size: 1.1em; background: #f6f6f6; padding: 12px; border-radius: 6px; word-spacing: 0.4em; }
+  .muted { color: #666; font-size: 0.9em; }
+</style>
+</head>
+<body>
+<h1>Human-Memory Vault — reference demo</h1>
+<p class="muted">Proof of concept, not a production system. Everything runs in your
+browser, fully offline. No account, no login, no server, no wallet, no
+gas. Your identity is a keypair on this device; your 12-word backup
+phrase is the only recovery.</p>
+
+<div class="warn"><strong>Read this first.</strong> If you lose this device and
+you do not have your 12-word backup phrase, your memories are gone
+forever. Nobody can recover them for you — there is no support desk,
+no password reset. A game identity can be rebuilt by playing again.
+A lifetime of memories cannot.</div>
+
+<h2>1. Your vault</h2>
+<div id="identity-status" class="card">No vault open.</div>
+<button id="btn-create">Create a new vault</button>
+<button id="btn-export">Export backup (JSON)</button>
+<button id="btn-wipe">Wipe local data (simulate browser-data clear)</button>
+<div id="phrase-box"></div>
+<label>Restore from backup phrase (12 words)</label>
+<textarea id="restore-phrase" rows="2" placeholder="word word word …"></textarea>
+<label>Backup file (optional — the vault-backup.json you exported)</label>
+<input id="backup-file" type="file" accept=".json,application/json">
+<button id="btn-restore">Restore vault</button>
+
+<h2>2. Write a memory</h2>
+<label>Kind</label>
+<select id="mem-kind">
+  <option value="episodic">episodic — what happened, when, where</option>
+  <option value="semantic">semantic — a fact or preference</option>
+  <option value="procedural">procedural — how I do something</option>
+</select>
+<label>Gist (short summary — this is what an agent reads first)</label>
+<input id="mem-gist" placeholder="e.g. I prefer local storage over cloud">
+<label>Detail (full text — only read when asked for)</label>
+<textarea id="mem-detail" rows="2"></textarea>
+<label>Source (where this memory came from)</label>
+<input id="mem-source" value="notes" placeholder="e.g. notes, x-chat, agent-chat">
+<label>Scopes (comma-separated labels — grants use these)</label>
+<input id="mem-scopes" value="general" placeholder="e.g. preferences, work">
+<label>Author</label>
+<select id="mem-role">
+  <option value="human">human (me)</option>
+  <option value="agent">agent (a proposal — stays unconfirmed until I confirm it)</option>
+</select>
+<button id="btn-write">Write memory</button>
+
+<h2>3. Your memories</h2>
+<div id="memories-list" class="muted">No memories yet.</div>
+
+<h2>4. Agent access (grants)</h2>
+<p class="muted">Default deny: without a grant, no agent can read anything.
+A grant is a signed record on your chain, with an expiry. Revoking it
+adds a signed revocation record.</p>
+<button id="btn-gen-agent">Generate a demo agent keypair</button>
+<div id="agent-pubkey" class="mono card">No agent yet.</div>
+<label>Scope to grant</label>
+<input id="grant-scope" value="preferences">
+<label>Expires in</label>
+<select id="grant-expiry">
+  <option value="3600000">1 hour</option>
+  <option value="604800000" selected>7 days</option>
+  <option value="1000">1 second (to demo expiry)</option>
+</select>
+<label><input id="grant-encrypt" type="checkbox" style="width:auto"> Encrypt this grant to the agent (ECDH — only the agent can open it)</label>
+<button id="btn-grant">Grant read access</button>
+<div id="grants-list"></div>
+<label>Read as the agent</label>
+<select id="agent-read-select"></select>
+<button id="btn-agent-gist">Read gist as agent</button>
+<button id="btn-agent-full">Read full as agent</button>
+<label><input id="agent-record-rendering" type="checkbox" style="width:auto" checked> Record this read as a signed rendering on the chain</label>
+<div id="agent-result" class="card muted">Agent read results appear here.</div>
+
+<h2>5. Chain, verification, anchoring</h2>
+<button id="btn-verify">Verify chain</button>
+<button id="btn-anchor">Anchor Merkle root on-chain (stub)</button>
+<button id="btn-tamper">Tamper with the last record</button>
+<button id="btn-repair">Repair from last exported backup</button>
+<div id="verify-result" class="card muted">Chain status will appear here.</div>
+<div class="card">Merkle root: <span id="merkle-root" class="mono">—</span></div>
+<div id="anchor-result" class="card muted">Anchor result will appear here.</div>
+
+<h2>6. The three proofs (from the concept, Phase 1)</h2>
+<div class="card">
+  <strong>Proof A — the vault survives a browser-data clear.</strong><br>
+  Exports a backup, wipes local data, restores from the phrase + backup, verifies the chain, reads a memory.
+  <br><button id="btn-proof-a">Run proof A</button> <span id="proof-a-result"></span>
+</div>
+<div class="card">
+  <strong>Proof B — the same vault on a second device.</strong><br>
+  Opens the exported backup in a fresh in-memory vault (different storage, same phrase), verifies the chain and compares Merkle roots.
+  <br><button id="btn-proof-b">Run proof B</button> <span id="proof-b-result"></span>
+</div>
+<div class="card">
+  <strong>Proof C — tampering is caught.</strong><br>
+  Flips one character in the last record's ciphertext and verifies the chain — verification must fail at that record.
+  <br><button id="btn-proof-c">Run proof C</button> <span id="proof-c-result"></span>
+</div>
+
+<h2>Log</h2>
+<div id="log"></div>
+
+<p class="muted">What this demo does <strong>not</strong> do: it does not upload
+anything to TapeRelay (stub), it does not anchor anything on-chain
+(stub), and it stores the vault's private key in this browser's
+localStorage — a demo simplification. Production must hold the key in
+the platform authenticator (WebAuthn), not in localStorage. See the
+README in the repo for the full list.</p>
+
+<script src="bundle.js"></script>
+</body>
+</html>
