@@ -77,7 +77,7 @@ deletion.
 
 ## Memory lifecycle
 
-[![Memory lifecycle diagram](assets/diagrams/02-lifecycle.svg)](assets/diagrams/02-lifecycle.mmd)
+<a href="assets/diagrams/02-lifecycle.mmd"><img src="assets/diagrams/02-lifecycle.svg" alt="Memory lifecycle diagram" width="400"></a>
 
 Phase 2 is implemented in this repo: consolidation derives semantic facts
 from episodes (similarity clustering, confidence thresholds, bi-temporal
