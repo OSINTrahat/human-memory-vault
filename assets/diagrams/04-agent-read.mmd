@@ -1,0 +1,7 @@
+flowchart TD
+    A["Agent asks for a scope<br/>e.g. preferences, 7 days"] --> B["Owner signs a grant<br/>scope + expiry, on the chain"]
+    B --> C["Agent presents its public key"]
+    C --> D{"Grant valid?<br/>unexpired? unrevoked?<br/>scope matches?"}
+    D -- No --> X["Access denied — default deny"]
+    D -- Yes --> F["Vault decrypts only that memory<br/>gist first, detail only on demand"]
+    F --> G["Optional: signed rendering<br/>recorded on the chain — who read<br/>what, which elements, in what context"]

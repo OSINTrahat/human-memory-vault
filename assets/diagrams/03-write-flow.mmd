@@ -1,0 +1,7 @@
+flowchart TD
+    A["Owner writes gist + detail<br/>+ provenance + scopes"] --> B["Fresh per-memory key<br/>AES-256-GCM"]
+    B --> C["Content encrypted<br/>with that key"]
+    C --> D["Record built<br/>prev_hash + ECDSA signature"]
+    D --> E["Appended to the hash chain"]
+    E --> F["TapeRelay publish — STUB<br/>logged only, nothing uploaded"]
+    E --> G["Merkle root recomputed"]

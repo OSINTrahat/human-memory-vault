@@ -1,5 +1,10 @@
 # Human-Memory Vault
 
+![Tests: 50 passing](https://img.shields.io/badge/tests-50%20passing-brightgreen)
+![License: MIT](https://img.shields.io/badge/license-MIT-blue)
+![Fully offline](https://img.shields.io/badge/offline-fully%20offline-success)
+![No login](https://img.shields.io/badge/login-none-blueviolet)
+
 A database that works like human memory, with a personal memory vault on
 top of it. Reference implementation — proof of concept, **not** a
 production system.
@@ -12,6 +17,25 @@ explicitly grant can read them.
 - **Full concept:** [CONCEPT.md](CONCEPT.md) (the idea, the five settled
   decisions, and the build process — in this repo)
 - **License:** MIT — see [LICENSE](LICENSE)
+
+## Contents
+
+- [The question it answers](#the-question-it-answers)
+- [How it works in 30 seconds](#how-it-works-in-30-seconds)
+- [Architecture](#architecture)
+- [Memory lifecycle](#memory-lifecycle)
+- [Flows](#flows)
+- [Hash chain + Merkle tree](#hash-chain--merkle-tree)
+- [How it compares](#how-it-compares)
+- [What works in this repo (v0.1.0)](#what-works-in-this-repo-v010)
+- [What is NOT built (stubs and limits — read this before trusting it)](#what-is-not-built-stubs-and-limits--read-this-before-trusting-it)
+- [Run the demo](#run-the-demo)
+- [Run the tests](#run-the-tests)
+- [Cryptography](#cryptography)
+- [License](#license)
+
+Diagrams below are images (click one to see its Mermaid source), so they
+read full-width on a phone — no zooming or panning.
 
 ## The question it answers
 
@@ -47,41 +71,11 @@ deletion.
 
 ## Architecture
 
-```mermaid
-flowchart LR
-    subgraph Device["Owner's device — everything runs here, offline"]
-        Key["Device keypair<br/>secp256k1 · 12-word BIP-39 phrase"]
-        Client["Vault client<br/>sign · encrypt · verify"]
-        Store["Local storage<br/>chain + encrypted key store"]
-    end
-    Chain["Hash chain<br/>signed records"]
-    Relay["TapeRelay — STUB<br/>encrypted records would be<br/>published here; nothing is uploaded"]
-    Anchor["On-chain anchor — STUB<br/>Merkle root would be anchored;<br/>no transaction is ever sent"]
-    Grants["Grants & revocations<br/>signed chain records"]
-    Agent["Agent<br/>reads gist first, detail on demand"]
-
-    Key --> Client
-    Client --> Chain
-    Client --> Store
-    Chain --> Relay
-    Chain --> Anchor
-    Client --> Grants
-    Grants --> Agent
-    Agent -->|"presents pubkey,<br/>grant is checked"| Client
-```
+[![Architecture diagram](assets/diagrams/01-architecture.svg)](assets/diagrams/01-architecture.mmd)
 
 ## Memory lifecycle
 
-```mermaid
-flowchart LR
-    E["Episode<br/>written & signed<br/>✅ implemented"]
-    C["Consolidation<br/>episodes → semantic fact<br/>✅ implemented"]
-    S["Semantic fact<br/>confidence + source links<br/>✅ implemented"]
-    R["Grant / read<br/>signed rendering recorded<br/>✅ implemented"]
-    V["Revoke / delete<br/>crypto-shredding<br/>✅ implemented"]
-
-    E --> C --> S --> R --> V
-```
+[![Memory lifecycle diagram](assets/diagrams/02-lifecycle.svg)](assets/diagrams/02-lifecycle.mmd)
 
 Phase 2 is implemented in this repo: consolidation derives semantic facts
 from episodes (similarity clustering, confidence thresholds, bi-temporal
@@ -94,38 +88,15 @@ too — see "What works" below.
 
 ### Write a memory
 
-```mermaid
-flowchart TD
-    A["Owner writes gist + detail<br/>+ provenance + scopes"] --> B["Fresh per-memory key<br/>AES-256-GCM"]
-    B --> C["Content encrypted<br/>with that key"]
-    C --> D["Record built<br/>prev_hash + ECDSA signature"]
-    D --> E["Appended to the hash chain"]
-    E --> F["TapeRelay publish — STUB<br/>logged only, nothing uploaded"]
-    E --> G["Merkle root recomputed"]
-```
+[![Write a memory flow](assets/diagrams/03-write-flow.svg)](assets/diagrams/03-write-flow.mmd)
 
 ### Agent read (with grant)
 
-```mermaid
-flowchart TD
-    A["Agent asks for a scope<br/>e.g. preferences, 7 days"] --> B["Owner signs a grant<br/>scope + expiry, on the chain"]
-    B --> C["Agent presents its public key"]
-    C --> D{"Grant valid?<br/>unexpired? unrevoked?<br/>scope matches?"}
-    D -- No --> X["Access denied — default deny"]
-    D -- Yes --> F["Vault decrypts only that memory<br/>gist first, detail only on demand"]
-    F --> G["Optional: signed rendering<br/>recorded on the chain — who read<br/>what, which elements, in what context"]
-```
+[![Agent read flow](assets/diagrams/04-agent-read.svg)](assets/diagrams/04-agent-read.mmd)
 
 ### Revoke and delete
 
-```mermaid
-flowchart TD
-    A["Owner revokes a grant<br/>or a whole source"] --> B["Signed revocation record<br/>appended to the chain"]
-    B --> C["Source revocation cascades<br/>to every memory from that source"]
-    D["Owner deletes a memory"] --> E["Per-memory key deleted<br/>from the key store"]
-    E --> F["Key-deletion receipt<br/>appended to the chain"]
-    F --> G["Ciphertext stays — the chain<br/>must stay intact — but it is<br/>unreadable forever"]
-```
+[![Revoke and delete flow](assets/diagrams/05-revoke-delete.svg)](assets/diagrams/05-revoke-delete.mmd)
 
 ## Hash chain + Merkle tree
 
@@ -134,19 +105,7 @@ signature, and each record carries the previous record's hash. The
 Merkle root is a binary tree over the record hashes (odd node
 duplicated), recomputable by anyone from the records.
 
-```mermaid
-flowchart TD
-    R1["Record 1<br/>prev_hash: null · hash H1"] --> R2["Record 2<br/>prev_hash: H1 · hash H2"]
-    R2 --> R3["Record 3<br/>prev_hash: H2 · hash H3"]
-    R3 --> R4["Record 4<br/>prev_hash: H3 · hash H4"]
-
-    H1["H1"] --> P1["SHA-256(H1 ‖ H2)"]
-    H2["H2"] --> P1
-    H3["H3"] --> P2["SHA-256(H3 ‖ H4)"]
-    H4["H4"] --> P2
-    P1 --> Root["Merkle root<br/>SHA-256(P1 ‖ P2)"]
-    P2 --> Root
-```
+[![Hash chain and Merkle tree diagram](assets/diagrams/06-hashchain-merkle.svg)](assets/diagrams/06-hashchain-merkle.mmd)
 
 ## How it compares
 

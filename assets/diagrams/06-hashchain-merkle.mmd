@@ -1,0 +1,11 @@
+flowchart TD
+    R1["Record 1<br/>prev_hash: null · hash H1"] --> R2["Record 2<br/>prev_hash: H1 · hash H2"]
+    R2 --> R3["Record 3<br/>prev_hash: H2 · hash H3"]
+    R3 --> R4["Record 4<br/>prev_hash: H3 · hash H4"]
+
+    H1["H1"] --> P1["SHA-256(H1 ‖ H2)"]
+    H2["H2"] --> P1
+    H3["H3"] --> P2["SHA-256(H3 ‖ H4)"]
+    H4["H4"] --> P2
+    P1 --> Root["Merkle root<br/>SHA-256(P1 ‖ P2)"]
+    P2 --> Root

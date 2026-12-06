@@ -1,0 +1,6 @@
+flowchart TD
+    A["Owner revokes a grant<br/>or a whole source"] --> B["Signed revocation record<br/>appended to the chain"]
+    B --> C["Source revocation cascades<br/>to every memory from that source"]
+    D["Owner deletes a memory"] --> E["Per-memory key deleted<br/>from the key store"]
+    E --> F["Key-deletion receipt<br/>appended to the chain"]
+    F --> G["Ciphertext stays — the chain<br/>must stay intact — but it is<br/>unreadable forever"]

@@ -1,0 +1,20 @@
+flowchart LR
+    subgraph Device["Owner's device — everything runs here, offline"]
+        Key["Device keypair<br/>secp256k1 · 12-word BIP-39 phrase"]
+        Client["Vault client<br/>sign · encrypt · verify"]
+        Store["Local storage<br/>chain + encrypted key store"]
+    end
+    Chain["Hash chain<br/>signed records"]
+    Relay["TapeRelay — STUB<br/>encrypted records would be<br/>published here; nothing is uploaded"]
+    Anchor["On-chain anchor — STUB<br/>Merkle root would be anchored;<br/>no transaction is ever sent"]
+    Grants["Grants & revocations<br/>signed chain records"]
+    Agent["Agent<br/>reads gist first, detail on demand"]
+
+    Key --> Client
+    Client --> Chain
+    Client --> Store
+    Chain --> Relay
+    Chain --> Anchor
+    Client --> Grants
+    Grants --> Agent
+    Agent -->|"presents pubkey,<br/>grant is checked"| Client
