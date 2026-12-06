@@ -1,0 +1,23 @@
+{
+  "name": "human-memory-vault",
+  "version": "0.1.0",
+  "description": "Human-Memory Vault — reference implementation of a database that works like human memory, with a personal memory vault. Proof of concept, not a production system.",
+  "scripts": {
+    "test": "node --test",
+    "build": "esbuild src/demo.js --bundle --format=iife --platform=browser --outfile=demo/bundle.js",
+    "build:watch": "esbuild src/demo.js --bundle --format=iife --platform=browser --outfile=demo/bundle.js --watch"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "@noble/curves": "^2.0.1",
+    "@noble/hashes": "^1.8.0",
+    "@scure/bip32": "^1.6.0",
+    "@scure/bip39": "^1.6.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.24.0"
+  },
+  "type": "module"
+}
