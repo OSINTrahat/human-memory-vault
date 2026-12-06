@@ -34,8 +34,10 @@ explicitly grant can read them.
 - [Cryptography](#cryptography)
 - [License](#license)
 
-Diagrams below are images (click one to see its Mermaid source), so they
-read full-width on a phone — no zooming or panning.
+Diagrams below are images (click one to see its Mermaid source). On a
+phone, the lifecycle and the three flows read inline without zooming.
+The Architecture and Hash chain + Merkle tree diagrams are wider —
+tap one to open it full-size.
 
 ## The question it answers
 
@@ -88,15 +90,15 @@ too — see "What works" below.
 
 ### Write a memory
 
-[![Write a memory flow](assets/diagrams/03-write-flow.svg)](assets/diagrams/03-write-flow.mmd)
+<a href="assets/diagrams/03-write-flow.mmd"><img src="assets/diagrams/03-write-flow.svg" alt="Write a memory flow" width="400"></a>
 
 ### Agent read (with grant)
 
-[![Agent read flow](assets/diagrams/04-agent-read.svg)](assets/diagrams/04-agent-read.mmd)
+<a href="assets/diagrams/04-agent-read.mmd"><img src="assets/diagrams/04-agent-read.svg" alt="Agent read flow" width="400"></a>
 
 ### Revoke and delete
 
-[![Revoke and delete flow](assets/diagrams/05-revoke-delete.svg)](assets/diagrams/05-revoke-delete.mmd)
+<a href="assets/diagrams/05-revoke-delete.mmd"><img src="assets/diagrams/05-revoke-delete.svg" alt="Revoke and delete flow" width="400"></a>
 
 ## Hash chain + Merkle tree
 
