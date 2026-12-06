@@ -11,6 +11,7 @@
   .warn { background: #fff3cd; border: 1px solid #e6a817; padding: 12px; border-radius: 6px; }
   .ok { color: #137333; font-weight: bold; }
   .bad { color: #b3261e; font-weight: bold; }
+  .warn-text { color: #8a6d00; font-weight: bold; }
   .mono { font-family: ui-monospace, monospace; font-size: 0.85em; word-break: break-all; }
   .card { border: 1px solid #ddd; border-radius: 6px; padding: 12px; margin: 8px 0; }
   button { margin: 4px 4px 4px 0; padding: 6px 12px; cursor: pointer; }
@@ -21,6 +22,13 @@
   #log { background: #f6f6f6; border: 1px solid #ddd; border-radius: 6px; padding: 10px; height: 180px; overflow-y: auto; white-space: pre-wrap; font-family: ui-monospace, monospace; font-size: 0.8em; }
   .phrase { font-family: ui-monospace, monospace; font-size: 1.1em; background: #f6f6f6; padding: 12px; border-radius: 6px; word-spacing: 0.4em; }
   .muted { color: #666; font-size: 0.9em; }
+  .steps { list-style: none; padding-left: 0; margin: 8px 0; }
+  .steps li { padding: 3px 0; }
+  .step-pending { color: #666; }
+  .step-running { color: #1a1a1a; }
+  .step-pass { color: #137333; }
+  .step-fail { color: #b3261e; }
+  .step-mark { font-weight: bold; }
 </style>
 </head>
 <body>
@@ -48,7 +56,16 @@ A lifetime of memories cannot.</div>
 <input id="backup-file" type="file" accept=".json,application/json">
 <button id="btn-restore">Restore vault</button>
 
-<h2>2. Write a memory</h2>
+<h2>2. Try it without writing anything — sample memories</h2>
+<p class="muted">One click loads 12 clearly labeled <strong>[sample]</strong> memories:
+5 repeated episodes about preferring local storage (3 sources, 9 days),
+1 newer episode that prefers cloud storage instead, 3 episodes about black
+coffee, 1 semantic fact, 1 procedural memory, and 1 agent-proposed memory
+that stays unconfirmed until you confirm it. Loading twice does not duplicate them.</p>
+<button id="btn-load-samples">Load sample memories</button>
+<div id="samples-status" class="card muted">No samples loaded yet.</div>
+
+<h2>3. Write a memory</h2>
 <label>Kind</label>
 <select id="mem-kind">
   <option value="episodic">episodic — what happened, when, where</option>
@@ -68,12 +85,28 @@ A lifetime of memories cannot.</div>
   <option value="human">human (me)</option>
   <option value="agent">agent (a proposal — stays unconfirmed until I confirm it)</option>
 </select>
+<label>Entities (optional, comma-separated — what this memory is about; used by consolidation and search)</label>
+<input id="mem-entities" placeholder="e.g. storage">
+<label>Predicate (optional — the relation, from a small fixed list)</label>
+<select id="mem-predicate">
+  <option value="">(none)</option>
+  <option value="prefers">prefers</option>
+  <option value="uses">uses</option>
+  <option value="decided">decided</option>
+  <option value="believes">believes</option>
+  <option value="avoids">avoids</option>
+  <option value="trusts">trusts</option>
+  <option value="does-regularly">does-regularly</option>
+  <option value="speaks">speaks</option>
+</select>
+<label>Value class (optional — the value, normalized; a different class under the same entity + predicate is a contradiction)</label>
+<input id="mem-value-class" placeholder="e.g. local-storage">
 <button id="btn-write">Write memory</button>
 
-<h2>3. Your memories</h2>
+<h2>4. Your memories</h2>
 <div id="memories-list" class="muted">No memories yet.</div>
 
-<h2>4. Agent access (grants)</h2>
+<h2>5. Agent access (grants)</h2>
 <p class="muted">Default deny: without a grant, no agent can read anything.
 A grant is a signed record on your chain, with an expiry. Revoking it
 adds a signed revocation record.</p>
@@ -95,9 +128,63 @@ adds a signed revocation record.</p>
 <button id="btn-agent-gist">Read gist as agent</button>
 <button id="btn-agent-full">Read full as agent</button>
 <label><input id="agent-record-rendering" type="checkbox" style="width:auto" checked> Record this read as a signed rendering on the chain</label>
-<div id="agent-result" class="card muted">Agent read results appear here.</div>
+<div id="agent-result" class="card muted">Agent read results appear here, with the measured deviation of the rendering.</div>
 
-<h2>5. Chain, verification, anchoring</h2>
+<h2>6. Associative search</h2>
+<p class="muted">Metadata-associative search, offline. Score = keyword (BM25-lite,
+gist ×2) + scope (hard gate) + entity + time + kind + trust + usage
+strength. No embeddings — the research verdict is metadata search first.
+Scope is a hard gate: a record outside the chosen scopes never appears,
+not even with score 0.</p>
+<label>Query</label>
+<input id="search-query" placeholder="e.g. local storage preference">
+<label>Scopes to search (comma-separated, blank = all)</label>
+<input id="search-scope" placeholder="e.g. preferences">
+<label>What are you looking for?</label>
+<select id="search-intent">
+  <option value="any">anything</option>
+  <option value="fact">a fact (semantic first)</option>
+  <option value="happened">what happened (episodic first)</option>
+  <option value="how">how I do it (procedural first)</option>
+</select>
+<button id="btn-search">Search</button>
+<button id="btn-agent-render-search">Render top results as the agent</button>
+<div id="search-results" class="card muted">Search results appear here, ranked with their scores.</div>
+<div id="search-render-result" class="card muted">The agent’s rendering of the search results appears here, with its deviation.</div>
+
+<h2>7. Consolidation — episodes become facts</h2>
+<p class="muted">Runs the consolidation job (the brain’s “sleep-time compute”):
+repeated episodes with the same entity + predicate + value class are
+clustered (similarity ≥ 0.60). 3 episodes from ≥2 sources → a provisional
+fact; 5 from ≥3 sources spanning ≥7 days → established; 10+ or your
+confirmation → strong. A new episode that contradicts a fact does not
+overwrite it — the old fact is invalidated with a date and a new
+provisional fact opens. Decay is ranking-only: strength fades by a
+power law, nothing is ever auto-deleted. Every run writes a signed run
+record to the chain.</p>
+<button id="btn-consolidate">Run consolidation</button>
+<div id="consolidation-result" class="card muted">Consolidation results appear here.</div>
+<div id="facts-list" class="card muted">No facts yet.</div>
+
+<h2>8. Audit view — what agents read, with proof</h2>
+<p class="muted">Every recorded agent read, straight from the chain’s rendering
+records: reader, memory, context, time, rendering hash, deviation
+score and band, and whether the grant was valid at read time.</p>
+<button id="btn-refresh-audit">Refresh audit view</button>
+<div id="audit-list" class="card muted">No agent reads recorded yet.</div>
+
+<h2>9. Verified export</h2>
+<p class="muted">Export a signed bundle — the chain + key store + a verification
+summary — that anyone can check without your key. Verifying a bundle
+re-checks the chain links, every signature, the authors, the Merkle
+root and the record count.</p>
+<button id="btn-export-verified">Export verified bundle (JSON)</button>
+<div id="verified-export-result" class="card muted">Export checks appear here.</div>
+<label>Verify a bundle file (no key needed — anyone can check it)</label>
+<input id="verify-bundle-file" type="file" accept=".json,application/json">
+<div id="verify-bundle-result" class="card muted">Bundle verification results appear here.</div>
+
+<h2>10. Chain, verification, anchoring</h2>
 <button id="btn-verify">Verify chain</button>
 <button id="btn-anchor">Anchor Merkle root on-chain (stub)</button>
 <button id="btn-tamper">Tamper with the last record</button>
@@ -106,21 +193,24 @@ adds a signed revocation record.</p>
 <div class="card">Merkle root: <span id="merkle-root" class="mono">—</span></div>
 <div id="anchor-result" class="card muted">Anchor result will appear here.</div>
 
-<h2>6. The three proofs (from the concept, Phase 1)</h2>
+<h2>11. The three proofs (from the concept, Phase 1)</h2>
 <div class="card">
   <strong>Proof A — the vault survives a browser-data clear.</strong><br>
   Exports a backup, wipes local data, restores from the phrase + backup, verifies the chain, reads a memory.
   <br><button id="btn-proof-a">Run proof A</button> <span id="proof-a-result"></span>
+  <ol class="steps" id="proof-a-steps"></ol>
 </div>
 <div class="card">
   <strong>Proof B — the same vault on a second device.</strong><br>
   Opens the exported backup in a fresh in-memory vault (different storage, same phrase), verifies the chain and compares Merkle roots.
   <br><button id="btn-proof-b">Run proof B</button> <span id="proof-b-result"></span>
+  <ol class="steps" id="proof-b-steps"></ol>
 </div>
 <div class="card">
   <strong>Proof C — tampering is caught.</strong><br>
   Flips one character in the last record's ciphertext and verifies the chain — verification must fail at that record.
   <br><button id="btn-proof-c">Run proof C</button> <span id="proof-c-result"></span>
+  <ol class="steps" id="proof-c-steps"></ol>
 </div>
 
 <h2>Log</h2>

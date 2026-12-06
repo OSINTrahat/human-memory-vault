@@ -58,12 +58,15 @@ async function refreshMemories() {
     selectEl.innerHTML = '';
     return;
   }
-  let html = '<table><tr><th>hash</th><th>kind</th><th>source</th><th>confirmed</th><th>status</th><th>actions</th></tr>';
+  let html = '<table><tr><th>hash</th><th>kind</th><th>source</th><th>confirmed</th><th>tags</th><th>status</th><th>actions</th></tr>';
   let options = '';
   for (const m of list) {
     const status = m.deleted ? '<span class="bad">deleted</span>' : m.sourceRevoked ? '<span class="bad">source revoked</span>' : '<span class="ok">live</span>';
     const conf = m.confirmed === null ? '—' : m.confirmed ? 'yes' : 'no';
-    html += `<tr><td class="mono">${short(m.hash)}</td><td>${m.kind}</td><td>${m.source ?? '—'}</td><td>${conf}</td><td>${status}</td><td>` +
+    const tags = [m.entities.join(', '), m.predicate, m.valueClass].filter(Boolean).join(' · ') || '—';
+    const sampleBadge = m.sample ? ' <span class="muted">[sample]</span>' : '';
+    const disputedBadge = m.disputed ? ' <span class="bad">[disputed]</span>' : '';
+    html += `<tr><td class="mono">${short(m.hash)}</td><td>${m.kind}${sampleBadge}${disputedBadge}</td><td>${m.source ?? '—'}</td><td>${conf}</td><td>${tags}</td><td>${status}</td><td>` +
       `<button data-action="gist" data-hash="${m.hash}">gist</button>` +
       `<button data-action="full" data-hash="${m.hash}">full</button>` +
       `<button data-action="delete" data-hash="${m.hash}">delete</button>` +
@@ -119,6 +122,8 @@ async function refreshAll() {
   await refreshMemories();
   refreshGrants();
   await refreshChain();
+  await refreshFacts();
+  await refreshAudit();
 }
 
 function download(filename, text) {
@@ -229,6 +234,9 @@ $('btn-write').addEventListener('click', async () => {
       provenance: { source: $('mem-source').value.trim() || 'manual' },
       author_role: $('mem-role').value,
       scopes: $('mem-scopes').value.split(',').map((s) => s.trim()).filter(Boolean),
+      entities: $('mem-entities').value.split(',').map((s) => s.trim()).filter(Boolean),
+      predicate: $('mem-predicate').value || null,
+      valueClass: $('mem-value-class').value.trim() || null,
     });
     log(`Memory written: ${short(hash)}`);
     $('mem-gist').value = '';
@@ -321,13 +329,19 @@ async function agentRead(detail) {
       recordRendering: $('agent-record-rendering').checked,
       context: 'demo agent read',
     });
+    const d = res.rendering.deviation;
+    const bandClass = d.band === 'alert' ? 'bad' : d.band === 'notable' ? 'warn-text' : 'ok';
     $('agent-result').innerHTML =
       `<span class="ok">Agent read allowed.</span><br>` +
       `gist: ${res.gist ?? '(none)'}<br>` +
       (detail ? `detail: ${res.detail ?? '(none)'}<br>` : '') +
       `author: ${res.author_role}, confirmed: ${res.confirmed}<br>` +
-      `<span class="muted">rendering recorded: ${res.rendering.elements_used.join(' + ')}</span>`;
-    log(`Agent read ${short(hash)} (${detail ? 'full' : 'gist'}) — allowed.`);
+      `<span class="muted">rendering recorded: ${res.rendering.elements_used.join(' + ')}</span><br>` +
+      `Deviation of this rendering: <span class="${bandClass}">${d.score} (${d.band})</span> — ` +
+      `D1 coverage ${d.d1}, D2 addition ${d.d2}, D3 emphasis drift ${d.d3 === null ? 'n/a (first rendering)' : d.d3}.<br>` +
+      `<span class="muted">D2 is 0 because the demo agent returns the stored text verbatim and adds no claims of its own. ` +
+      `D3 compares emphasis with the previous rendering of this memory by this agent.</span>`;
+    log(`Agent read ${short(hash)} (${detail ? 'full' : 'gist'}) — allowed. Deviation ${d.score} (${d.band}).`);
     await refreshAll();
   } catch (e) {
     $('agent-result').innerHTML = `<span class="bad">Agent read denied.</span><br>${e.message}`;
@@ -337,6 +351,258 @@ async function agentRead(detail) {
 
 $('btn-agent-gist').addEventListener('click', () => agentRead(false));
 $('btn-agent-full').addEventListener('click', () => agentRead(true));
+
+// --- sample memories ---
+
+$('btn-load-samples').addEventListener('click', async () => {
+  if (!vault) {
+    log('Create or restore a vault first.');
+    return;
+  }
+  try {
+    const hashes = await vault.loadSamples();
+    $('samples-status').innerHTML =
+      `<span class="ok">${hashes.length} sample memories loaded.</span> ` +
+      `They are labeled [sample] in the memories list: 5 repeated episodes about local storage (3 sources, 9 days), ` +
+      `1 contradicting episode about cloud storage, 3 episodes about black coffee, 1 semantic fact, 1 procedural memory, ` +
+      `and 1 agent-proposed unconfirmed memory. Run consolidation to see facts form.`;
+    log(`Sample memories loaded: ${hashes.length} (labeled as samples).`);
+    await refreshAll();
+  } catch (e) {
+    log('Loading samples failed: ' + e.message);
+  }
+});
+
+// --- associative search ---
+
+let lastSearchResults = [];
+
+$('btn-search').addEventListener('click', async () => {
+  if (!vault) {
+    log('Create or restore a vault first.');
+    return;
+  }
+  const el = $('search-results');
+  try {
+    const query = $('search-query').value.trim();
+    const scopes = $('search-scope').value.split(',').map((s) => s.trim()).filter(Boolean);
+    const results = await vault.search({
+      query,
+      scopes: scopes.length ? scopes : null,
+      intent: $('search-intent').value,
+    });
+    lastSearchResults = results;
+    if (results.length === 0) {
+      el.innerHTML = '<span class="muted">No results. Scope is a hard gate: a record outside the chosen scopes never appears.</span>';
+      return;
+    }
+    let html = '<table><tr><th>#</th><th>kind</th><th>gist</th><th>score</th><th>how the score breaks down</th></tr>';
+    results.forEach((r, i) => {
+      const c = r.components;
+      html += `<tr><td>${i + 1}</td><td>${r.kind}</td><td>${r.gist}</td><td><strong>${r.score}</strong></td>` +
+        `<td class="mono">keyword ${c.keyword} · scope ${c.scope} · entity ${c.entity} · time ${c.time} · kind ${c.kind} · trust ${c.trust} · strength ${c.strength}</td></tr>`;
+    });
+    html += '</table>';
+    html += '<p class="muted">Top 8, at most 3 from one fact cluster or day. No embeddings: keyword (BM25-lite, gist ×2) + scope + entity + time + kind + trust + usage strength. ' +
+      'Agent-proposed unconfirmed memories score 0.4 on trust; human-confirmed score 1.0.</p>';
+    el.innerHTML = html;
+    log(`Search "${query}": ${results.length} results.`);
+  } catch (e) {
+    el.innerHTML = '<span class="bad">Search failed:</span> ' + e.message;
+    log('Search failed: ' + e.message);
+  }
+});
+
+$('btn-agent-render-search').addEventListener('click', async () => {
+  if (!vault || !agent) {
+    log('Need a vault, a demo agent, and search results first.');
+    return;
+  }
+  if (lastSearchResults.length === 0) {
+    log('Run a search first — there are no results to render.');
+    return;
+  }
+  const el = $('search-render-result');
+  try {
+    const query = $('search-query').value.trim();
+    const res = await vault.renderAsAgent({
+      agentPublicKey: agent.publicKey,
+      memoryHashes: lastSearchResults.map((r) => r.hash),
+      query,
+      context: 'demo agent rendered the search results',
+    });
+    const d = res.deviation;
+    const bandClass = d.band === 'alert' ? 'bad' : d.band === 'notable' ? 'warn-text' : 'ok';
+    el.innerHTML =
+      `<span class="ok">Agent rendered ${lastSearchResults.length} memories.</span><br>` +
+      `<span class="mono">${res.output_text}</span><br>` +
+      `Deviation: <span class="${bandClass}">${d.score} (${d.band})</span> — ` +
+      `D1 coverage ${d.d1}, D2 addition ${d.d2}, D3 emphasis drift ${d.d3 === null ? 'n/a (first rendering of this query)' : d.d3}.<br>` +
+      `<span class="muted">The demo agent joins the gists verbatim, so D2 is 0. Run the same search again after the ranking changes to see D3 move.</span>`;
+    log(`Agent rendered ${lastSearchResults.length} search results. Deviation ${d.score} (${d.band}).`);
+    await refreshAudit();
+  } catch (e) {
+    el.innerHTML = '<span class="bad">Agent render denied.</span><br>' + e.message +
+      '<br><span class="muted">The agent needs a grant covering these memories’ scopes (section 5).</span>';
+    log('Agent render failed: ' + e.message);
+  }
+});
+
+// --- consolidation ---
+
+async function refreshFacts() {
+  const el = $('facts-list');
+  if (!el) return;
+  if (!vault) {
+    el.innerHTML = '<span class="muted">No vault open.</span>';
+    return;
+  }
+  const facts = await vault.listFacts({ includeInvalidated: true, includeCandidates: true });
+  const runs = vault.chain.filter((r) => r.kind === 'consolidation-run');
+  const lastRun = runs.length ? runs[runs.length - 1].content : null;
+  let html = '';
+  if (lastRun) {
+    html += `<p class="muted">Last run ${lastRun.run_id}: scanned ${lastRun.episodes_scanned} episodes, ` +
+      `created ${lastRun.facts_created} fact(s), promoted ${lastRun.facts_promoted}, ` +
+      `invalidated ${lastRun.facts_invalidated}, demoted ${lastRun.facts_demoted}, ` +
+      `contradictions ${lastRun.contradictions_found}, candidates noted ${lastRun.candidates_noted}.</p>`;
+  }
+  if (facts.length === 0) {
+    html += '<span class="muted">No facts yet. Write or load repeated episodes, then run consolidation.</span>';
+    el.innerHTML = html;
+    return;
+  }
+  html += '<table><tr><th>statement</th><th>confidence</th><th>support</th><th>sources</th><th>strength</th><th>status</th><th></th></tr>';
+  for (const f of facts) {
+    const status = f.invalidAt
+      ? `<span class="bad">invalidated ${new Date(f.invalidAt).toLocaleDateString()}</span>`
+      : f.confidence === 'candidate'
+        ? '<span class="muted">candidate (not a fact yet)</span>'
+        : f.dormant
+          ? '<span class="warn-text">live, dormant</span>'
+          : '<span class="ok">live</span>';
+    html += `<tr><td>${f.statement}</td><td>${f.confidence}${f.humanConfirmed ? ' (confirmed)' : ''}</td>` +
+      `<td>${f.supportCount} episode(s)<br><span class="muted">${f.supportEpisodes.map(short).join(', ')}</span></td>` +
+      `<td>${f.sources.join(', ')}</td><td>${f.strength}</td><td>${status}</td>` +
+      `<td>${!f.invalidAt && f.confidence !== 'candidate' && !f.humanConfirmed ? `<button data-action="confirm-fact" data-hash="${f.hash}">confirm</button>` : ''}` +
+      `${f.invalidAt && f.invalidatedBy ? `<button data-action="dispute-episode" data-hash="${f.invalidatedBy}">dispute the contradicting episode</button>` : ''}</td></tr>`;
+  }
+  html += '</table>';
+  html += '<p class="muted">Support episodes are the fact’s proof — click a memory’s hash in section 4 to read it. ' +
+    'Strength is power-law decay for ranking only: a dormant fact sinks, it is never auto-deleted. ' +
+    'Shredding a source episode demotes the fact it supported.</p>';
+  el.innerHTML = html;
+}
+
+$('btn-consolidate').addEventListener('click', async () => {
+  if (!vault) {
+    log('Create or restore a vault first.');
+    return;
+  }
+  const el = $('consolidation-result');
+  el.textContent = 'running…';
+  try {
+    const run = await vault.consolidate();
+    el.innerHTML =
+      `<span class="ok">Run ${run.run_id} complete.</span> Scanned ${run.episodes_scanned} episode(s): ` +
+      `${run.facts_created} fact(s) created, ${run.facts_promoted} promoted, ${run.facts_invalidated} invalidated, ` +
+      `${run.facts_demoted} demoted, ${run.contradictions_found} contradiction(s), ${run.candidates_noted} candidate cluster(s) noted. ` +
+      `The signed run record is on the chain — re-running from the same episodes produces the same facts.`;
+    log(`Consolidation ${run.run_id}: created ${run.facts_created}, promoted ${run.facts_promoted}, invalidated ${run.facts_invalidated}, contradictions ${run.contradictions_found}.`);
+    await refreshFacts();
+    await refreshMemories();
+    await refreshChain();
+  } catch (e) {
+    el.innerHTML = '<span class="bad">Consolidation failed:</span> ' + e.message;
+    log('Consolidation failed: ' + e.message);
+  }
+});
+
+$('facts-list').addEventListener('click', async (e) => {
+  const btn = e.target.closest('button[data-action]');
+  if (!btn || !vault) return;
+  try {
+    if (btn.dataset.action === 'confirm-fact') {
+      await vault.confirmFact(btn.dataset.hash);
+      log(`Fact ${short(btn.dataset.hash)} confirmed by the owner.`);
+    } else if (btn.dataset.action === 'dispute-episode') {
+      const res = await vault.disputeEpisode(btn.dataset.hash, 'disputed in demo: the contradicting episode was mistaken');
+      log(`Episode ${short(btn.dataset.hash)} disputed. Reinstated ${res.reinstated} fact(s), demoted ${res.demoted}.`);
+    }
+    await refreshFacts();
+    await refreshMemories();
+  } catch (err) {
+    log('Fact action failed: ' + err.message);
+  }
+});
+
+// --- audit view ---
+
+async function refreshAudit() {
+  const el = $('audit-list');
+  if (!el) return;
+  if (!vault) {
+    el.innerHTML = '<span class="muted">No vault open.</span>';
+    return;
+  }
+  const rows = await vault.listRenderings();
+  if (rows.length === 0) {
+    el.innerHTML = '<span class="muted">No agent reads recorded yet. Read a memory as the agent with “Record this read” checked (section 5).</span>';
+    return;
+  }
+  let html = '<table><tr><th>reader</th><th>memory</th><th>context</th><th>time</th><th>rendering</th><th>deviation</th><th>grant valid at read time</th></tr>';
+  for (const r of rows) {
+    const d = r.deviation;
+    const dev = d ? `${d.score} (${d.band}) — D1 ${d.d1} · D2 ${d.d2} · D3 ${d.d3 === null ? 'n/a' : d.d3}` : '—';
+    const grant = r.grantValidAtRead === null ? 'unknown' : r.grantValidAtRead ? '<span class="ok">yes</span>' : '<span class="bad">no</span>';
+    html += `<tr><td class="mono">${short(r.reader)}</td><td class="mono">${r.memoryHashes.map(short).join(', ')}</td>` +
+      `<td>${r.context || r.query || '—'}</td><td>${new Date(r.readAt).toLocaleString()}</td>` +
+      `<td class="mono">${short(r.renderingHash)}</td><td>${dev}</td><td>${grant}</td></tr>`;
+  }
+  html += '</table>';
+  el.innerHTML = html;
+}
+
+$('btn-refresh-audit').addEventListener('click', refreshAudit);
+
+// --- verified export ---
+
+$('btn-export-verified').addEventListener('click', () => {
+  if (!vault) {
+    log('No vault open.');
+    return;
+  }
+  const { bundle, verification } = vault.exportVerified();
+  download('vault-verified-export.json', JSON.stringify(bundle, null, 2));
+  const check = Vault.verifyExport(bundle);
+  $('verified-export-result').innerHTML =
+    `<span class="ok">Verified bundle exported (${bundle.chain.length} records).</span><br>` +
+    `Summary: chain valid ${verification.chainValid}, Merkle root <span class="mono">${short(verification.merkleRoot)}</span>, ` +
+    `${verification.signatureCheck.passed}/${verification.signatureCheck.checked} signatures pass.<br>` +
+    check.checks.map((c) => `${c.pass ? '<span class="ok">PASS</span>' : '<span class="bad">FAIL</span>'} ${c.name}: ${c.detail}`).join('<br>') +
+    '<br><span class="muted">Anyone with this file can run the same checks without your key.</span>';
+  log(`Verified bundle exported. Checks: ${check.checks.filter((c) => c.pass).length}/${check.checks.length} pass.`);
+});
+
+$('verify-bundle-file').addEventListener('change', (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const bundle = JSON.parse(reader.result);
+      const check = Vault.verifyExport(bundle);
+      $('verify-bundle-result').innerHTML =
+        (check.valid ? '<span class="ok">Bundle VERIFIED.</span><br>' : '<span class="bad">Bundle FAILED verification.</span><br>') +
+        check.checks.map((c) => `${c.pass ? '<span class="ok">PASS</span>' : '<span class="bad">FAIL</span>'} ${c.name}: ${c.detail}`).join('<br>');
+      log(`Bundle ${file.name} verified: ${check.valid ? 'PASS' : 'FAIL'}.`);
+    } catch {
+      $('verify-bundle-result').innerHTML = '<span class="bad">That file is not a valid bundle (not JSON).</span>';
+      log('Bundle file is not valid JSON.');
+    }
+  };
+  reader.readAsText(file);
+});
 
 // --- chain, anchoring, tampering ---
 
@@ -402,28 +668,55 @@ $('btn-repair').addEventListener('click', async () => {
 
 // --- the three proofs ---
 
+function proofSteps(id, labels) {
+  const ol = $(id);
+  ol.innerHTML = labels.map((label, i) => `<li data-step="${i}" class="step-pending">${label} <span class="step-mark"></span></li>`).join('');
+}
+
+function markStep(id, i, cls, note) {
+  const ol = $(id);
+  const li = ol.querySelector(`li[data-step="${i}"]`);
+  if (!li) return;
+  li.className = cls;
+  const mark = li.querySelector('.step-mark');
+  if (mark) mark.textContent = note ?? '';
+}
+
 $('btn-proof-a').addEventListener('click', async () => {
   const el = $('proof-a-result');
+  const steps = ['Export a backup (phrase + backup file in hand)', 'Wipe local data', 'Restore from the phrase + backup', 'Verify the restored chain', 'Read a memory — the gist must match'];
+  proofSteps('proof-a-steps', steps);
+  el.textContent = '';
   try {
     if (!vault || !mnemonic) {
       el.innerHTML = '<span class="bad">FAIL</span> — need an open vault (create or restore one first).';
       return;
     }
-    el.textContent = 'running…';
+    markStep('proof-a-steps', 0, 'step-running', '…');
     lastBackup = vault.exportBackup();
     const before = await vault.listMemories();
     if (before.length === 0) {
+      markStep('proof-a-steps', 0, 'step-fail', '✗ no memories to survive');
       el.innerHTML = '<span class="bad">FAIL</span> — write a memory first, so there is something to survive.';
       return;
     }
     const firstHash = before[0].hash;
     const originalGist = (await vault.readMemory(firstHash)).gist;
+    markStep('proof-a-steps', 0, 'step-pass', '✓ backup exported');
+    markStep('proof-a-steps', 1, 'step-running', '…');
     await Vault.wipe({ storage: storage(), keyVault: keyVault() });
+    markStep('proof-a-steps', 1, 'step-pass', '✓ local data wiped');
     log('Proof A: local data wiped.');
+    markStep('proof-a-steps', 2, 'step-running', '…');
     vault = await Vault.restore(mnemonic, { storage: storage(), keyVault: keyVault(), backup: lastBackup });
+    markStep('proof-a-steps', 2, 'step-pass', '✓ vault restored');
+    markStep('proof-a-steps', 3, 'step-running', '…');
     const check = vault.verifyChain();
+    markStep('proof-a-steps', 3, check.valid ? 'step-pass' : 'step-fail', check.valid ? `✓ chain valid (${check.length} records)` : `✗ chain invalid at ${check.brokenAt}`);
+    markStep('proof-a-steps', 4, 'step-running', '…');
     const read = await vault.readMemory(firstHash);
     const pass = check.valid && read.gist === originalGist;
+    markStep('proof-a-steps', 4, pass ? 'step-pass' : 'step-fail', pass ? '✓ gist matches the original' : '✗ gist differs or unreadable');
     el.innerHTML = pass
       ? '<span class="ok">PASS</span> — vault restored from phrase + backup, chain valid, memory readable.'
       : '<span class="bad">FAIL</span> — restore or verification failed.';
@@ -438,16 +731,24 @@ $('btn-proof-a').addEventListener('click', async () => {
 
 $('btn-proof-b').addEventListener('click', async () => {
   const el = $('proof-b-result');
+  const steps = ['Export a backup', 'Open it in a fresh in-memory vault (second device)', 'Verify the chain on the second device', 'Compare Merkle roots'];
+  proofSteps('proof-b-steps', steps);
+  el.textContent = '';
   try {
     if (!vault || !mnemonic || !lastBackup) {
       el.innerHTML = '<span class="bad">FAIL</span> — need an open vault and an exported backup first.';
       return;
     }
-    el.textContent = 'running…';
-    // Second device: completely fresh storage, same phrase, same backup file.
+    markStep('proof-b-steps', 0, 'step-pass', '✓ backup exported');
+    markStep('proof-b-steps', 1, 'step-running', '…');
     const device2 = await Vault.restore(mnemonic, { storage: new MemoryStorage(), backup: lastBackup });
+    markStep('proof-b-steps', 1, 'step-pass', '✓ second device opened the vault');
+    markStep('proof-b-steps', 2, 'step-running', '…');
     const check = device2.verifyChain();
+    markStep('proof-b-steps', 2, check.valid ? 'step-pass' : 'step-fail', check.valid ? `✓ chain valid (${check.length} records)` : `✗ chain invalid at ${check.brokenAt}`);
+    markStep('proof-b-steps', 3, 'step-running', '…');
     const sameRoot = device2.merkleRoot() === vault.merkleRoot();
+    markStep('proof-b-steps', 3, sameRoot ? 'step-pass' : 'step-fail', sameRoot ? '✓ same Merkle root' : '✗ Merkle roots differ');
     const pass = check.valid && sameRoot;
     el.innerHTML = pass
       ? '<span class="ok">PASS</span> — second device opened the same vault, same Merkle root.'
@@ -461,6 +762,9 @@ $('btn-proof-b').addEventListener('click', async () => {
 
 $('btn-proof-c').addEventListener('click', async () => {
   const el = $('proof-c-result');
+  const steps = ['Pick the last memory record', 'Flip one character in its ciphertext', 'Verify the chain — it must fail at that record', 'Restore the record'];
+  proofSteps('proof-c-steps', steps);
+  el.textContent = '';
   try {
     if (!vault) {
       el.innerHTML = '<span class="bad">FAIL</span> — need an open vault first.';
@@ -471,13 +775,18 @@ $('btn-proof-c').addEventListener('click', async () => {
       el.innerHTML = '<span class="bad">FAIL</span> — write a memory first.';
       return;
     }
-    el.textContent = 'running…';
+    markStep('proof-c-steps', 0, 'step-pass', '✓ record picked');
+    markStep('proof-c-steps', 1, 'step-running', '…');
     const original = mem.content.ciphertext;
     mem.content.ciphertext = (original[0] === 'a' ? 'b' : 'a') + original.slice(1);
+    markStep('proof-c-steps', 1, 'step-pass', '✓ one character flipped');
+    markStep('proof-c-steps', 2, 'step-running', '…');
     const check = vault.verifyChain();
     const pass = !check.valid && check.brokenAt !== null;
-    // Put the record back so the demo vault is not left broken.
+    markStep('proof-c-steps', 2, pass ? 'step-pass' : 'step-fail', pass ? `✓ chain invalid at record ${check.brokenAt} (${check.reason})` : '✗ tampering was NOT caught');
+    markStep('proof-c-steps', 3, 'step-running', '…');
     mem.content.ciphertext = original;
+    markStep('proof-c-steps', 3, 'step-pass', '✓ record restored');
     el.innerHTML = pass
       ? `<span class="ok">PASS</span> — tampering caught: chain invalid at record ${check.brokenAt} (${check.reason}). Record restored.`
       : '<span class="bad">FAIL</span> — tampering was NOT caught.';

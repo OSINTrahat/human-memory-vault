@@ -19,6 +19,7 @@ export const CHAIN_KINDS = [
   'deletion-receipt',
   'confirmation',
   'rendering',
+  'consolidation-run',
 ];
 
 export function recordHash(record) {

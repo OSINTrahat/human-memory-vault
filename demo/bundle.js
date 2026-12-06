@@ -323,13 +323,13 @@
       super(64, outputLen, 8, false);
     }
     get() {
-      const { A, B, C, D, E, F, G, H } = this;
-      return [A, B, C, D, E, F, G, H];
+      const { A, B: B2, C, D, E, F, G, H } = this;
+      return [A, B2, C, D, E, F, G, H];
     }
     // prettier-ignore
-    set(A, B, C, D, E, F, G, H) {
+    set(A, B2, C, D, E, F, G, H) {
       this.A = A | 0;
-      this.B = B | 0;
+      this.B = B2 | 0;
       this.C = C | 0;
       this.D = D | 0;
       this.E = E | 0;
@@ -347,30 +347,30 @@
         const s1 = rotr(W2, 17) ^ rotr(W2, 19) ^ W2 >>> 10;
         SHA256_W[i] = s1 + SHA256_W[i - 7] + s0 + SHA256_W[i - 16] | 0;
       }
-      let { A, B, C, D, E, F, G, H } = this;
+      let { A, B: B2, C, D, E, F, G, H } = this;
       for (let i = 0; i < 64; i++) {
         const sigma1 = rotr(E, 6) ^ rotr(E, 11) ^ rotr(E, 25);
         const T1 = H + sigma1 + Chi(E, F, G) + SHA256_K[i] + SHA256_W[i] | 0;
         const sigma0 = rotr(A, 2) ^ rotr(A, 13) ^ rotr(A, 22);
-        const T2 = sigma0 + Maj(A, B, C) | 0;
+        const T2 = sigma0 + Maj(A, B2, C) | 0;
         H = G;
         G = F;
         F = E;
         E = D + T1 | 0;
         D = C;
-        C = B;
-        B = A;
+        C = B2;
+        B2 = A;
         A = T1 + T2 | 0;
       }
       A = A + this.A | 0;
-      B = B + this.B | 0;
+      B2 = B2 + this.B | 0;
       C = C + this.C | 0;
       D = D + this.D | 0;
       E = E + this.E | 0;
       F = F + this.F | 0;
       G = G + this.G | 0;
       H = H + this.H | 0;
-      this.set(A, B, C, D, E, F, G, H);
+      this.set(A, B2, C, D, E, F, G, H);
     }
     roundClean() {
       clean(SHA256_W);
@@ -2624,13 +2624,13 @@
       this.H = SHA256_IV2[7] | 0;
     }
     get() {
-      const { A, B, C, D, E, F, G, H } = this;
-      return [A, B, C, D, E, F, G, H];
+      const { A, B: B2, C, D, E, F, G, H } = this;
+      return [A, B2, C, D, E, F, G, H];
     }
     // prettier-ignore
-    set(A, B, C, D, E, F, G, H) {
+    set(A, B2, C, D, E, F, G, H) {
       this.A = A | 0;
-      this.B = B | 0;
+      this.B = B2 | 0;
       this.C = C | 0;
       this.D = D | 0;
       this.E = E | 0;
@@ -2648,30 +2648,30 @@
         const s1 = rotr2(W2, 17) ^ rotr2(W2, 19) ^ W2 >>> 10;
         SHA256_W2[i] = s1 + SHA256_W2[i - 7] + s0 + SHA256_W2[i - 16] | 0;
       }
-      let { A, B, C, D, E, F, G, H } = this;
+      let { A, B: B2, C, D, E, F, G, H } = this;
       for (let i = 0; i < 64; i++) {
         const sigma1 = rotr2(E, 6) ^ rotr2(E, 11) ^ rotr2(E, 25);
         const T1 = H + sigma1 + Chi2(E, F, G) + SHA256_K2[i] + SHA256_W2[i] | 0;
         const sigma0 = rotr2(A, 2) ^ rotr2(A, 13) ^ rotr2(A, 22);
-        const T2 = sigma0 + Maj2(A, B, C) | 0;
+        const T2 = sigma0 + Maj2(A, B2, C) | 0;
         H = G;
         G = F;
         F = E;
         E = D + T1 | 0;
         D = C;
-        C = B;
-        B = A;
+        C = B2;
+        B2 = A;
         A = T1 + T2 | 0;
       }
       A = A + this.A | 0;
-      B = B + this.B | 0;
+      B2 = B2 + this.B | 0;
       C = C + this.C | 0;
       D = D + this.D | 0;
       E = E + this.E | 0;
       F = F + this.F | 0;
       G = G + this.G | 0;
       H = H + this.H | 0;
-      this.set(A, B, C, D, E, F, G, H);
+      this.set(A, B2, C, D, E, F, G, H);
     }
     roundClean() {
       clean2(SHA256_W2);
@@ -5748,13 +5748,13 @@ zoo`.split("\n");
       this.H = SHA256_IV3[7] | 0;
     }
     get() {
-      const { A, B, C, D, E, F, G, H } = this;
-      return [A, B, C, D, E, F, G, H];
+      const { A, B: B2, C, D, E, F, G, H } = this;
+      return [A, B2, C, D, E, F, G, H];
     }
     // prettier-ignore
-    set(A, B, C, D, E, F, G, H) {
+    set(A, B2, C, D, E, F, G, H) {
       this.A = A | 0;
-      this.B = B | 0;
+      this.B = B2 | 0;
       this.C = C | 0;
       this.D = D | 0;
       this.E = E | 0;
@@ -5772,30 +5772,30 @@ zoo`.split("\n");
         const s1 = rotr3(W2, 17) ^ rotr3(W2, 19) ^ W2 >>> 10;
         SHA256_W3[i] = s1 + SHA256_W3[i - 7] + s0 + SHA256_W3[i - 16] | 0;
       }
-      let { A, B, C, D, E, F, G, H } = this;
+      let { A, B: B2, C, D, E, F, G, H } = this;
       for (let i = 0; i < 64; i++) {
         const sigma1 = rotr3(E, 6) ^ rotr3(E, 11) ^ rotr3(E, 25);
         const T1 = H + sigma1 + Chi3(E, F, G) + SHA256_K3[i] + SHA256_W3[i] | 0;
         const sigma0 = rotr3(A, 2) ^ rotr3(A, 13) ^ rotr3(A, 22);
-        const T2 = sigma0 + Maj3(A, B, C) | 0;
+        const T2 = sigma0 + Maj3(A, B2, C) | 0;
         H = G;
         G = F;
         F = E;
         E = D + T1 | 0;
         D = C;
-        C = B;
-        B = A;
+        C = B2;
+        B2 = A;
         A = T1 + T2 | 0;
       }
       A = A + this.A | 0;
-      B = B + this.B | 0;
+      B2 = B2 + this.B | 0;
       C = C + this.C | 0;
       D = D + this.D | 0;
       E = E + this.E | 0;
       F = F + this.F | 0;
       G = G + this.G | 0;
       H = H + this.H | 0;
-      this.set(A, B, C, D, E, F, G, H);
+      this.set(A, B2, C, D, E, F, G, H);
     }
     roundClean() {
       SHA256_W3.fill(0);
@@ -6355,13 +6355,13 @@ zoo`.split("\n");
       this.H = SHA256_IV4[7] | 0;
     }
     get() {
-      const { A, B, C, D, E, F, G, H } = this;
-      return [A, B, C, D, E, F, G, H];
+      const { A, B: B2, C, D, E, F, G, H } = this;
+      return [A, B2, C, D, E, F, G, H];
     }
     // prettier-ignore
-    set(A, B, C, D, E, F, G, H) {
+    set(A, B2, C, D, E, F, G, H) {
       this.A = A | 0;
-      this.B = B | 0;
+      this.B = B2 | 0;
       this.C = C | 0;
       this.D = D | 0;
       this.E = E | 0;
@@ -6379,30 +6379,30 @@ zoo`.split("\n");
         const s1 = rotr4(W2, 17) ^ rotr4(W2, 19) ^ W2 >>> 10;
         SHA256_W4[i] = s1 + SHA256_W4[i - 7] + s0 + SHA256_W4[i - 16] | 0;
       }
-      let { A, B, C, D, E, F, G, H } = this;
+      let { A, B: B2, C, D, E, F, G, H } = this;
       for (let i = 0; i < 64; i++) {
         const sigma1 = rotr4(E, 6) ^ rotr4(E, 11) ^ rotr4(E, 25);
         const T1 = H + sigma1 + Chi4(E, F, G) + SHA256_K4[i] + SHA256_W4[i] | 0;
         const sigma0 = rotr4(A, 2) ^ rotr4(A, 13) ^ rotr4(A, 22);
-        const T2 = sigma0 + Maj4(A, B, C) | 0;
+        const T2 = sigma0 + Maj4(A, B2, C) | 0;
         H = G;
         G = F;
         F = E;
         E = D + T1 | 0;
         D = C;
-        C = B;
-        B = A;
+        C = B2;
+        B2 = A;
         A = T1 + T2 | 0;
       }
       A = A + this.A | 0;
-      B = B + this.B | 0;
+      B2 = B2 + this.B | 0;
       C = C + this.C | 0;
       D = D + this.D | 0;
       E = E + this.E | 0;
       F = F + this.F | 0;
       G = G + this.G | 0;
       H = H + this.H | 0;
-      this.set(A, B, C, D, E, F, G, H);
+      this.set(A, B2, C, D, E, F, G, H);
     }
     roundClean() {
       SHA256_W4.fill(0);
@@ -8483,17 +8483,17 @@ zoo`.split("\n");
   var rotlH = (h, l, s) => s > 32 ? rotlBH(h, l, s) : rotlSH(h, l, s);
   var rotlL = (h, l, s) => s > 32 ? rotlBL(h, l, s) : rotlSL(h, l, s);
   function keccakP(s, rounds = 24) {
-    const B = new Uint32Array(5 * 2);
+    const B2 = new Uint32Array(5 * 2);
     for (let round = 24 - rounds; round < 24; round++) {
       for (let x = 0; x < 10; x++)
-        B[x] = s[x] ^ s[x + 10] ^ s[x + 20] ^ s[x + 30] ^ s[x + 40];
+        B2[x] = s[x] ^ s[x + 10] ^ s[x + 20] ^ s[x + 30] ^ s[x + 40];
       for (let x = 0; x < 10; x += 2) {
         const idx1 = (x + 8) % 10;
         const idx0 = (x + 2) % 10;
-        const B0 = B[idx0];
-        const B1 = B[idx0 + 1];
-        const Th = rotlH(B0, B1, 1) ^ B[idx1];
-        const Tl = rotlL(B0, B1, 1) ^ B[idx1 + 1];
+        const B0 = B2[idx0];
+        const B1 = B2[idx0 + 1];
+        const Th = rotlH(B0, B1, 1) ^ B2[idx1];
+        const Tl = rotlL(B0, B1, 1) ^ B2[idx1 + 1];
         for (let y = 0; y < 50; y += 10) {
           s[x + y] ^= Th;
           s[x + y + 1] ^= Tl;
@@ -8513,14 +8513,14 @@ zoo`.split("\n");
       }
       for (let y = 0; y < 50; y += 10) {
         for (let x = 0; x < 10; x++)
-          B[x] = s[y + x];
+          B2[x] = s[y + x];
         for (let x = 0; x < 10; x++)
-          s[y + x] ^= ~B[(x + 2) % 10] & B[(x + 4) % 10];
+          s[y + x] ^= ~B2[(x + 2) % 10] & B2[(x + 4) % 10];
       }
       s[0] ^= SHA3_IOTA_H[round];
       s[1] ^= SHA3_IOTA_L[round];
     }
-    clean2(B);
+    clean2(B2);
   }
   var Keccak = class _Keccak extends Hash {
     // NOTE: we accept arguments in bytes instead of bits here.
@@ -8746,7 +8746,8 @@ zoo`.split("\n");
     "revocation",
     "deletion-receipt",
     "confirmation",
-    "rendering"
+    "rendering",
+    "consolidation-run"
   ];
   function recordHash(record) {
     const { signature, ...unsigned } = record;
@@ -8974,6 +8975,605 @@ zoo`.split("\n");
     }
   };
 
+  // src/text.js
+  var STOPWORDS = new Set(
+    "a an the and or but of to in on for with is are was were be been being i me my you your he she it its we they this that these those at by from as do does did have has had not no so if then than too very just about into over after before when where what which who how all any can could will would should am there here out up down own same such only also more most other some any each few more most other some such no nor not only own same so than too very can will just don should now".split(" ")
+  );
+  function tokenize(text) {
+    if (!text) return [];
+    return String(text).toLowerCase().split(/[^a-z0-9]+/).filter(Boolean).map(stem).filter((w) => w && !STOPWORDS.has(w));
+  }
+  function stem(word) {
+    let w = String(word).toLowerCase();
+    if (w.endsWith("'s")) w = w.slice(0, -2);
+    if (w.length > 5 && w.endsWith("ing")) w = w.slice(0, -3);
+    else if (w.length > 4 && w.endsWith("ed")) w = w.slice(0, -2);
+    else if (w.length > 4 && w.endsWith("ly")) w = w.slice(0, -2);
+    if (w.length > 3 && w.endsWith("s") && !w.endsWith("ss")) w = w.slice(0, -1);
+    return w;
+  }
+  function jaccard(a, b) {
+    const setA = new Set(a);
+    const setB = new Set(b);
+    if (setA.size === 0 && setB.size === 0) return 0;
+    let inter = 0;
+    for (const x of setA) if (setB.has(x)) inter++;
+    return inter / (setA.size + setB.size - inter);
+  }
+  function cosine(a, b) {
+    if (a.length !== b.length || a.length === 0) return null;
+    let dot = 0;
+    let na = 0;
+    let nb = 0;
+    for (let i = 0; i < a.length; i++) {
+      dot += a[i] * b[i];
+      na += a[i] * a[i];
+      nb += b[i] * b[i];
+    }
+    if (na === 0 || nb === 0) return null;
+    return dot / (Math.sqrt(na) * Math.sqrt(nb));
+  }
+  function splitClaims(text) {
+    if (!text) return [];
+    return String(text).split(/[.!?\n;]+/).map((s) => s.trim()).filter(Boolean);
+  }
+  function dayString(ts) {
+    return new Date(ts).toISOString().slice(0, 10);
+  }
+  var DAY_MS = 24 * 3600 * 1e3;
+
+  // src/consolidation.js
+  var LINK_THRESHOLD = 0.6;
+  var PROVISIONAL_MIN = 3;
+  var ESTABLISHED_MIN = 5;
+  var ESTABLISHED_SOURCES = 3;
+  var ESTABLISHED_SPAN_DAYS = 7;
+  var STRONG_MIN = 10;
+  var DORMANT_AFTER_DAYS = 180;
+  function factKeyFor({ entities, predicate, valueClass }) {
+    const subject = (entities ?? [])[0];
+    if (!subject || !predicate || !valueClass) return null;
+    return `${String(subject).toLowerCase()}|${String(predicate).toLowerCase()}|${String(valueClass).toLowerCase()}`;
+  }
+  function subjectPredicateOf(factKey) {
+    if (!factKey) return null;
+    const parts = factKey.split("|");
+    return parts.length >= 2 ? `${parts[0]}|${parts[1]}` : null;
+  }
+  function episodeSimilarity(a, b) {
+    const keyA = a.factKey ?? factKeyFor(a);
+    const keyB = b.factKey ?? factKeyFor(b);
+    if (keyA && keyA === keyB) return 1;
+    if (keyA && keyB) {
+      const spA = subjectPredicateOf(keyA);
+      const spB = subjectPredicateOf(keyB);
+      if (spA && spA === spB) return -1;
+    }
+    const entityOverlap = jaccard(a.entities ?? [], b.entities ?? []);
+    const predicateMatch = a.predicate && b.predicate ? a.predicate === b.predicate ? 1 : 0 : 0;
+    const keywordOverlap = jaccard(tokenize(a.gist ?? ""), tokenize(b.gist ?? ""));
+    const ageGapDays = Math.abs((a.created_at ?? 0) - (b.created_at ?? 0)) / DAY_MS;
+    const timeProximity = ageGapDays <= 30 ? 1 : Math.max(0, 1 - (ageGapDays - 30) / 335);
+    return 0.45 * entityOverlap + 0.25 * predicateMatch + 0.2 * keywordOverlap + 0.1 * timeProximity;
+  }
+  function clusterEpisodes(episodes, threshold = LINK_THRESHOLD) {
+    const parent = episodes.map((_, i) => i);
+    const find = (i) => {
+      while (parent[i] !== i) {
+        parent[i] = parent[parent[i]];
+        i = parent[i];
+      }
+      return i;
+    };
+    const union = (i, j) => {
+      const ri = find(i);
+      const rj = find(j);
+      if (ri !== rj) parent[ri] = rj;
+    };
+    for (let i = 0; i < episodes.length; i++) {
+      for (let j = i + 1; j < episodes.length; j++) {
+        if (episodeSimilarity(episodes[i], episodes[j]) >= threshold) union(i, j);
+      }
+    }
+    const groups = /* @__PURE__ */ new Map();
+    episodes.forEach((ep, i) => {
+      const root = find(i);
+      if (!groups.has(root)) groups.set(root, []);
+      groups.get(root).push(ep);
+    });
+    return [...groups.values()];
+  }
+  function distinctSources(episodes) {
+    return new Set(episodes.map((e) => e.source ?? "unknown")).size;
+  }
+  function spanDays(episodes) {
+    if (episodes.length === 0) return 0;
+    const times = episodes.map((e) => e.created_at ?? 0);
+    return (Math.max(...times) - Math.min(...times)) / DAY_MS;
+  }
+  function confidenceFor({ supportCount, sources, span, humanConfirmed = false }) {
+    if (supportCount >= STRONG_MIN) return "strong";
+    if (humanConfirmed && supportCount >= ESTABLISHED_MIN) return "strong";
+    if (supportCount >= ESTABLISHED_MIN && sources >= ESTABLISHED_SOURCES && span >= ESTABLISHED_SPAN_DAYS) {
+      return "established";
+    }
+    if (humanConfirmed && supportCount >= PROVISIONAL_MIN) return "established";
+    if (supportCount >= PROVISIONAL_MIN && sources >= 2) return "provisional";
+    return null;
+  }
+  var CONFIDENCE_RANK = { candidate: 0, provisional: 1, established: 2, strong: 3 };
+  function demotedConfidence(current, supportCount, humanConfirmed = false) {
+    const earned = confidenceFor({
+      supportCount,
+      sources: 99,
+      // demotion is about count, not source spread
+      span: 999,
+      humanConfirmed
+    });
+    const earnedRank = earned ? CONFIDENCE_RANK[earned] : 0;
+    const currentRank = CONFIDENCE_RANK[current] ?? 0;
+    if (earnedRank >= currentRank) return current;
+    const levels = ["candidate", "provisional", "established", "strong"];
+    return levels[currentRank - 1];
+  }
+  function factStrength({ supportCount, usesLast90d = 0, ageDays = 0 }) {
+    return Math.sqrt(Math.max(0, supportCount)) * (1 + usesLast90d) * Math.pow(ageDays + 1, -0.15);
+  }
+  function normalizedStrength(raw) {
+    return raw / (raw + 1);
+  }
+  function statementForCluster(episodes) {
+    const counts = /* @__PURE__ */ new Map();
+    for (const e of episodes) {
+      const g = (e.gist ?? "").trim();
+      if (g) counts.set(g, (counts.get(g) ?? 0) + 1);
+    }
+    let best = null;
+    let bestCount = 0;
+    for (const [g, c] of counts) {
+      if (c > bestCount) {
+        best = g;
+        bestCount = c;
+      }
+    }
+    if (best) return best;
+    const sorted = [...episodes].sort((a, b) => (a.created_at ?? 0) - (b.created_at ?? 0));
+    return sorted[0]?.gist ?? "";
+  }
+
+  // src/rendering.js
+  var REFLECT_KEYWORD_RATIO = 0.5;
+  var CLAIM_KEYWORD_MIN = 2;
+  function deviationBand(score) {
+    if (score < 0.15) return "routine";
+    if (score <= 0.35) return "notable";
+    return "alert";
+  }
+  function elementReflected(element, outputTokens) {
+    const out = new Set(outputTokens);
+    const gistTokens = tokenize(element.gist ?? "");
+    if (gistTokens.length > 0) {
+      const hit = gistTokens.filter((t) => out.has(t)).length;
+      if (hit / gistTokens.length >= REFLECT_KEYWORD_RATIO) return true;
+    }
+    const entities = (element.entities ?? []).map((e) => String(e).toLowerCase());
+    if (entities.some((e) => out.has(e) || outputTokens.join(" ").includes(e))) return true;
+    return false;
+  }
+  function weightsFromOutput(elements, outputText) {
+    const claims = splitClaims(outputText);
+    const weights = elements.map(() => 0);
+    if (claims.length === 0) return weights;
+    const elementTokens = elements.map(
+      (e) => /* @__PURE__ */ new Set([...tokenize(e.gist ?? ""), ...tokenize(e.detail ?? "")])
+    );
+    for (const claim of claims) {
+      const claimTokens = tokenize(claim);
+      let best = -1;
+      let bestScore = 0;
+      elementTokens.forEach((tokens, i) => {
+        const overlap = claimTokens.filter((t) => tokens.has(t)).length;
+        if (overlap > bestScore) {
+          bestScore = overlap;
+          best = i;
+        }
+      });
+      if (best >= 0) weights[best] += 1;
+    }
+    return weights.map((w) => w / claims.length);
+  }
+  function claimSupported(claim, elements) {
+    const claimTokens = new Set(tokenize(claim));
+    const claimText = claim.toLowerCase();
+    for (const e of elements) {
+      const entities = (e.entities ?? []).map((x) => String(x).toLowerCase());
+      if (entities.some((en) => claimText.includes(en))) return true;
+      const elementTokens = /* @__PURE__ */ new Set([...tokenize(e.gist ?? ""), ...tokenize(e.detail ?? "")]);
+      let shared = 0;
+      for (const t of claimTokens) if (elementTokens.has(t)) shared++;
+      if (shared >= CLAIM_KEYWORD_MIN) return true;
+    }
+    return false;
+  }
+  function measureDeviation({ elements, outputText, prevWeights = null }) {
+    const outputTokens = tokenize(outputText ?? "");
+    const total = elements.length;
+    let d1 = 0;
+    if (total > 0) {
+      const reflected = elements.filter((e) => elementReflected(e, outputTokens)).length;
+      d1 = 1 - reflected / total;
+    }
+    const claims = splitClaims(outputText);
+    let d2 = 0;
+    if (claims.length > 0) {
+      const unsupported = claims.filter((c) => !claimSupported(c, elements)).length;
+      d2 = unsupported / claims.length;
+    }
+    const weights = weightsFromOutput(elements, outputText);
+    let d3 = null;
+    if (prevWeights && prevWeights.length === weights.length) {
+      const sim = cosine(weights, prevWeights);
+      if (sim !== null) d3 = 1 - sim;
+    }
+    const score = d3 === null ? (0.3 * d1 + 0.4 * d2) / 0.7 : 0.3 * d1 + 0.4 * d2 + 0.3 * d3;
+    return {
+      d1: round3(d1),
+      d2: round3(d2),
+      d3: d3 === null ? null : round3(d3),
+      score: round3(score),
+      band: deviationBand(score),
+      weights: weights.map(round3),
+      elements_total: total,
+      claims_total: claims.length
+    };
+  }
+  function round3(n) {
+    return Math.round(n * 1e3) / 1e3;
+  }
+
+  // src/retrieval.js
+  var TOP_K = 8;
+  var DIVERSITY_CAP = 3;
+  var K1 = 1.2;
+  var B = 0.75;
+  function bm25Lite(docs, queryTerms) {
+    const scores = /* @__PURE__ */ new Map();
+    const n = docs.length;
+    if (n === 0 || queryTerms.length === 0) return scores;
+    const docFreq = /* @__PURE__ */ new Map();
+    for (const t of new Set(queryTerms)) {
+      let df = 0;
+      for (const d of docs) if (d.tokens.includes(t)) df++;
+      docFreq.set(t, df);
+    }
+    const avgLen = docs.reduce((s, d) => s + d.tokens.length, 0) / n;
+    let max = 0;
+    for (const d of docs) {
+      let score = 0;
+      for (const t of new Set(queryTerms)) {
+        const tf = d.tokens.filter((x) => x === t).length;
+        if (tf === 0) continue;
+        const df = docFreq.get(t) ?? 0;
+        const idf = Math.log(1 + (n - df + 0.5) / (df + 0.5));
+        const denom = tf + K1 * (1 - B + B * (d.tokens.length / Math.max(1, avgLen)));
+        score += idf * (tf * (K1 + 1) / denom);
+      }
+      scores.set(d.id, score);
+      if (score > max) max = score;
+    }
+    if (max > 0) {
+      for (const [id, s] of scores) scores.set(id, s / max);
+    }
+    return scores;
+  }
+  function kindScore(kind, intent) {
+    if (!intent || intent === "any") return 1;
+    if (intent === "fact") return kind === "semantic" ? 1 : kind === "episodic" ? 0.5 : 0.3;
+    if (intent === "happened") return kind === "episodic" ? 1 : kind === "semantic" ? 0.5 : 0.3;
+    if (intent === "how") return kind === "procedural" ? 1 : kind === "episodic" ? 0.5 : 0.3;
+    return 1;
+  }
+  function timeScore(record, { timeFrom, timeTo, now }) {
+    const t = record.created_at ?? now;
+    if (timeFrom !== null && timeFrom !== void 0 && timeTo !== null && timeTo !== void 0) {
+      if (t >= timeFrom && t <= timeTo) return 1;
+      const outsideDays = (t < timeFrom ? timeFrom - t : t - timeTo) / DAY_MS;
+      return Math.max(0, 1 - outsideDays / 180);
+    }
+    const ageDays = Math.max(0, (now - t) / DAY_MS);
+    return 1 / (1 + ageDays / 180);
+  }
+  function trustScore(record) {
+    if (record.author_role === "human") return 1;
+    return record.confirmed ? 0.7 : 0.4;
+  }
+  function searchRecords(records, query, opts = {}) {
+    const now = opts.now ?? Date.now();
+    const intent = opts.intent ?? "any";
+    const queryTokens = tokenize(query ?? "");
+    const docs = records.map((r) => ({
+      id: r.hash,
+      tokens: [...tokenize(r.gist ?? ""), ...tokenize(r.gist ?? ""), ...tokenize(r.detail ?? "")]
+    }));
+    const keywordScores = bm25Lite(docs, queryTokens);
+    const entityTokens = new Set(queryTokens);
+    const scored = records.map((r) => {
+      const keyword = keywordScores.get(r.hash) ?? 0;
+      const recordEntities = (r.entities ?? []).map((e) => String(e).toLowerCase());
+      const entityBase = jaccard([...entityTokens], recordEntities);
+      const selfTagged = recordEntities.includes("self") || recordEntities.includes("me") ? 0.05 : 0;
+      const entity = Math.min(1, entityBase + selfTagged);
+      const time = timeScore(r, { timeFrom: opts.timeFrom, timeTo: opts.timeTo, now });
+      const kind = kindScore(r.kind, intent);
+      const trust = trustScore(r);
+      const rawStrength = factStrength({
+        supportCount: r.supportCount ?? 1,
+        usesLast90d: r.usesLast90d ?? 0,
+        ageDays: Math.max(0, (now - (r.created_at ?? now)) / DAY_MS)
+      });
+      const strength = normalizedStrength(rawStrength);
+      const total = 0.3 * keyword + 0.2 * 1 + 0.15 * entity + 0.1 * time + 0.1 * kind + 0.1 * trust + 0.05 * strength;
+      return {
+        record: r,
+        score: Math.round(total * 1e3) / 1e3,
+        components: {
+          keyword: Math.round(keyword * 1e3) / 1e3,
+          scope: 1,
+          entity: Math.round(entity * 1e3) / 1e3,
+          time: Math.round(time * 1e3) / 1e3,
+          kind: Math.round(kind * 1e3) / 1e3,
+          trust: Math.round(trust * 1e3) / 1e3,
+          strength: Math.round(strength * 1e3) / 1e3
+        }
+      };
+    });
+    scored.sort((a, b) => b.score - a.score || a.record.hash.localeCompare(b.record.hash));
+    const topK = opts.topK ?? TOP_K;
+    const cap = opts.diversityCap ?? DIVERSITY_CAP;
+    const perCluster = /* @__PURE__ */ new Map();
+    const out = [];
+    for (const item of scored) {
+      if (out.length >= topK) break;
+      const key = item.record.factKey ?? `day:${dayString(item.record.created_at ?? now)}`;
+      const count = perCluster.get(key) ?? 0;
+      if (count >= cap) continue;
+      perCluster.set(key, count + 1);
+      out.push(item);
+    }
+    return out;
+  }
+
+  // src/export.js
+  function verifyExportBundle(bundle) {
+    const checks = [];
+    const fail = (name, detail) => checks.push({ name, pass: false, detail });
+    const pass = (name, detail) => checks.push({ name, pass: true, detail });
+    if (!bundle || typeof bundle !== "object") {
+      return { valid: false, checks: [{ name: "bundle", pass: false, detail: "not an object" }] };
+    }
+    if (bundle.version !== 1) {
+      fail("version", `unsupported bundle version: ${bundle.version}`);
+    } else {
+      pass("version", "bundle version 1");
+    }
+    if (!bundle.publicKey || !/^0x[0-9a-f]{66}$/.test(bundle.publicKey)) {
+      fail("publicKey", "bundle has no valid owner public key");
+    } else {
+      pass("publicKey", `owner ${bundle.publicKey.slice(0, 12)}\u2026`);
+    }
+    if (!Array.isArray(bundle.chain)) {
+      fail("chain", "bundle has no chain array");
+      return { valid: false, checks };
+    }
+    const chainCheck = verifyChain(bundle.chain);
+    if (chainCheck.valid) {
+      pass("chain", `${chainCheck.length} records, prev_hash links intact`);
+    } else {
+      fail("chain", `broken at record ${chainCheck.brokenAt}: ${chainCheck.reason}`);
+    }
+    let sigChecked = 0;
+    let sigFailed = 0;
+    for (const rec of bundle.chain) {
+      sigChecked++;
+      if (!verifyRecord(rec).valid) sigFailed++;
+    }
+    if (sigFailed === 0) {
+      pass("signatures", `${sigChecked} record signatures verified`);
+    } else {
+      fail("signatures", `${sigFailed} of ${sigChecked} signatures failed`);
+    }
+    const foreign = bundle.chain.filter((r) => r.author_pubkey !== bundle.publicKey);
+    if (foreign.length === 0) {
+      pass("authors", `all ${bundle.chain.length} records authored by the bundle owner`);
+    } else {
+      fail("authors", `${foreign.length} records authored by someone else`);
+    }
+    const root = merkleRoot(bundle.chain.map((r) => recordHash(r)));
+    if (bundle.verification?.merkleRoot) {
+      if (bundle.verification.merkleRoot === root) {
+        pass("merkleRoot", `recomputed root matches the summary: ${String(root).slice(0, 18)}\u2026`);
+      } else {
+        fail("merkleRoot", "recomputed root does not match the summary");
+      }
+    } else {
+      pass("merkleRoot", `recomputed root: ${root ?? "empty chain"}`);
+    }
+    if (bundle.verification?.recordCount !== void 0) {
+      if (bundle.verification.recordCount === bundle.chain.length) {
+        pass("recordCount", `${bundle.chain.length} records, matches the summary`);
+      } else {
+        fail("recordCount", `summary says ${bundle.verification.recordCount}, chain has ${bundle.chain.length}`);
+      }
+    } else {
+      pass("recordCount", `${bundle.chain.length} records`);
+    }
+    if (Array.isArray(bundle.keyStore)) {
+      const chainHashes = new Set(bundle.chain.map((r) => recordHash(r)));
+      const orphan = bundle.keyStore.filter((e) => !chainHashes.has(e.hash));
+      if (orphan.length === 0) {
+        pass("keyStore", `${bundle.keyStore.length} per-memory keys, each matching a chain record`);
+      } else {
+        fail("keyStore", `${orphan.length} key-store entries match no chain record`);
+      }
+    } else {
+      fail("keyStore", "bundle has no key store");
+    }
+    return { valid: checks.every((c) => c.pass), checks };
+  }
+
+  // src/samples.js
+  var SAMPLE_MEMORIES = [
+    // --- local storage preference: 5 episodes, 3 sources, 9-day span ---
+    {
+      kind: "episodic",
+      gist: "I prefer local storage over cloud",
+      detail: "Kept the vault backup on my own disk instead of uploading it anywhere.",
+      provenance: { source: "sample-notes", sample: true },
+      author_role: "human",
+      scopes: ["preferences"],
+      entities: ["storage"],
+      predicate: "prefers",
+      valueClass: "local-storage",
+      daysAgo: 10
+    },
+    {
+      kind: "episodic",
+      gist: "I prefer local storage over cloud",
+      detail: "Told a friend I would rather keep my files on my own drive than on someone else\u2019s server.",
+      provenance: { source: "sample-x-chat", sample: true },
+      author_role: "human",
+      scopes: ["preferences"],
+      entities: ["storage"],
+      predicate: "prefers",
+      valueClass: "local-storage",
+      daysAgo: 9
+    },
+    {
+      kind: "episodic",
+      gist: "I prefer local storage over cloud",
+      detail: "Turned down a free cloud plan because I do not want my notes on a company server.",
+      provenance: { source: "sample-agent-chat", sample: true },
+      author_role: "human",
+      scopes: ["preferences"],
+      entities: ["storage"],
+      predicate: "prefers",
+      valueClass: "local-storage",
+      daysAgo: 7
+    },
+    {
+      kind: "episodic",
+      gist: "I prefer local storage over cloud",
+      detail: "Bought an external drive for backups instead of paying for cloud storage.",
+      provenance: { source: "sample-notes", sample: true },
+      author_role: "human",
+      scopes: ["preferences"],
+      entities: ["storage"],
+      predicate: "prefers",
+      valueClass: "local-storage",
+      daysAgo: 4
+    },
+    {
+      kind: "episodic",
+      gist: "I prefer local storage over cloud",
+      detail: "Moved my photos off the cloud app and onto local storage this weekend.",
+      provenance: { source: "sample-x-chat", sample: true },
+      author_role: "human",
+      scopes: ["preferences"],
+      entities: ["storage"],
+      predicate: "prefers",
+      valueClass: "local-storage",
+      daysAgo: 1
+    },
+    // --- contradiction: same subject + predicate, different value class ---
+    {
+      kind: "episodic",
+      gist: "I moved my photo backups to cloud storage",
+      detail: "The local drive filled up, so this week\u2019s photo backups went to the cloud after all.",
+      provenance: { source: "sample-notes", sample: true },
+      author_role: "human",
+      scopes: ["preferences"],
+      entities: ["storage"],
+      predicate: "prefers",
+      valueClass: "cloud-storage",
+      daysAgo: 0
+    },
+    // --- black coffee: 3 episodes, 2 sources -> provisional fact ---
+    {
+      kind: "episodic",
+      gist: "I drink black coffee in the morning",
+      detail: "Black coffee, no sugar, before starting work.",
+      provenance: { source: "sample-notes", sample: true },
+      author_role: "human",
+      scopes: ["preferences"],
+      entities: ["coffee"],
+      predicate: "does-regularly",
+      valueClass: "black-coffee",
+      daysAgo: 6
+    },
+    {
+      kind: "episodic",
+      gist: "I drink black coffee in the morning",
+      detail: "Made black coffee first thing again today.",
+      provenance: { source: "sample-x-chat", sample: true },
+      author_role: "human",
+      scopes: ["preferences"],
+      entities: ["coffee"],
+      predicate: "does-regularly",
+      valueClass: "black-coffee",
+      daysAgo: 3
+    },
+    {
+      kind: "episodic",
+      gist: "I drink black coffee in the morning",
+      detail: "Skipped the sweet latte and had black coffee instead.",
+      provenance: { source: "sample-notes", sample: true },
+      author_role: "human",
+      scopes: ["preferences"],
+      entities: ["coffee"],
+      predicate: "does-regularly",
+      valueClass: "black-coffee",
+      daysAgo: 1
+    },
+    // --- a semantic fact and a procedural memory, written directly ---
+    {
+      kind: "semantic",
+      gist: "I speak Bangla and English",
+      detail: "Bangla first, English second. I write notes in both.",
+      provenance: { source: "sample-notes", sample: true },
+      author_role: "human",
+      scopes: ["general"],
+      entities: ["language"],
+      predicate: "speaks",
+      valueClass: "bangla-english",
+      daysAgo: 12
+    },
+    {
+      kind: "procedural",
+      gist: "I back up the vault every Sunday evening",
+      detail: "Export a backup, check the chain verifies, store the file with the phrase.",
+      provenance: { source: "sample-notes", sample: true },
+      author_role: "human",
+      scopes: ["general"],
+      entities: ["vault-backup"],
+      predicate: "does-regularly",
+      valueClass: "sunday-backup",
+      daysAgo: 5
+    },
+    // --- agent-proposed, unconfirmed ---
+    {
+      kind: "semantic",
+      gist: "You prefer dark mode in every app",
+      detail: "Agent inferred this from the theme setting in one chat.",
+      provenance: { source: "sample-agent-chat", sample: true, agent: "demo-agent" },
+      author_role: "agent",
+      scopes: ["preferences"],
+      entities: ["display"],
+      predicate: "prefers",
+      valueClass: "dark-mode",
+      daysAgo: 2
+    }
+  ];
+
   // src/vault.js
   var STATE_KEY = "vault-state";
   var STATE_VERSION = 1;
@@ -8985,6 +9585,7 @@ zoo`.split("\n");
       this.anchorService = anchor ?? new OnChainAnchorStub();
       this.chain = [];
       this.keyStore = /* @__PURE__ */ new Map();
+      this.usage = /* @__PURE__ */ new Map();
       this.identity = null;
     }
     // --- lifecycle ---
@@ -9050,12 +9651,14 @@ zoo`.split("\n");
         version: STATE_VERSION,
         publicKey: this.identity.publicKey,
         chain: this.chain,
-        keyStore: [...this.keyStore.entries()].map(([hash, enc]) => ({ hash, ...enc }))
+        keyStore: [...this.keyStore.entries()].map(([hash, enc]) => ({ hash, ...enc })),
+        usage: [...this.usage.entries()].map(([hash, uses]) => ({ hash, uses }))
       };
     }
     _loadState(state) {
       this.chain = state.chain ?? [];
       this.keyStore = new Map((state.keyStore ?? []).map((e) => [e.hash, { ciphertext: e.ciphertext, iv: e.iv }]));
+      this.usage = new Map((state.usage ?? []).map((e) => [e.hash, e.uses ?? []]));
       const v = verifyChain(this.chain);
       if (!v.valid) throw new Error(`Stored chain failed verification at record ${v.brokenAt}: ${v.reason}`);
     }
@@ -9082,6 +9685,20 @@ zoo`.split("\n");
     _isDeleted(hash) {
       return this._deletedHashes().has(hash);
     }
+    // Episodes the owner flagged as mistaken. They stay on the chain, but
+    // stop counting as consolidation support and are excluded from search.
+    _disputedHashes() {
+      const out = /* @__PURE__ */ new Set();
+      for (const r of this.chain) {
+        if (r.kind === "confirmation" && r.content?.disputed === true && r.content?.memory_hash) {
+          out.add(r.content.memory_hash);
+        }
+      }
+      return out;
+    }
+    isDisputed(hash) {
+      return this._disputedHashes().has(hash);
+    }
     async _append(kind, content) {
       const rec = createRecord({
         author_pubkey: this.identity.publicKey,
@@ -9105,18 +9722,28 @@ zoo`.split("\n");
       const memoryKey = await decryptMemoryKey(kek, encKey);
       return decryptContent(memoryKey, rec.content);
     }
+    // --- usage (feeds fact strength / decay) ---
+    _recordUse(hash, now = Date.now()) {
+      const uses = this.usage.get(hash) ?? [];
+      uses.push(now);
+      this.usage.set(hash, uses.slice(-50));
+    }
+    _usesLast90d(hash, now = Date.now()) {
+      const uses = this.usage.get(hash) ?? [];
+      const cutoff = now - 90 * DAY_MS;
+      return uses.filter((t) => t >= cutoff).length;
+    }
+    _lastUse(hash) {
+      const uses = this.usage.get(hash) ?? [];
+      return uses.length === 0 ? null : Math.max(...uses);
+    }
+    async _persistUsage() {
+      await this._persist();
+    }
     // --- memories ---
-    async writeMemory({ kind, gist, detail, provenance, author_role = "human", scopes = ["general"], created_at } = {}) {
-      if (!MEMORY_KINDS.includes(kind)) throw new Error(`Unknown memory kind: ${kind}`);
-      if (!gist) throw new Error("A memory needs a gist (short summary)");
-      const content = {
-        gist,
-        detail: detail ?? "",
-        provenance: { source: provenance?.source ?? "manual", ...provenance ?? {} },
-        author_role,
-        confirmed: author_role === "human",
-        scopes: Array.isArray(scopes) ? scopes : [scopes]
-      };
+    // Low-level encrypted memory append, shared by writeMemory and the
+    // consolidation fact writer (same record format, same encryption).
+    async _appendEncryptedMemory(kind, content, created_at) {
       const memoryKey = createMemoryKey();
       const encrypted = await encryptContent(memoryKey, content);
       const rec = createRecord({
@@ -9135,6 +9762,24 @@ zoo`.split("\n");
       await this._persist();
       return hash;
     }
+    async writeMemory({ kind, gist, detail, provenance, author_role = "human", scopes = ["general"], created_at, entities = [], predicate = null, valueClass = null } = {}) {
+      if (!MEMORY_KINDS.includes(kind)) throw new Error(`Unknown memory kind: ${kind}`);
+      if (!gist) throw new Error("A memory needs a gist (short summary)");
+      const content = {
+        gist,
+        detail: detail ?? "",
+        provenance: { source: provenance?.source ?? "manual", ...provenance ?? {} },
+        author_role,
+        confirmed: author_role === "human",
+        scopes: Array.isArray(scopes) ? scopes : [scopes],
+        // Optional deterministic tags used by consolidation and retrieval.
+        // They live in the encrypted content, never in a plaintext index.
+        entities: Array.isArray(entities) ? entities : [entities].filter(Boolean),
+        predicate: predicate ?? null,
+        value_class: valueClass ?? null
+      };
+      return this._appendEncryptedMemory(kind, content, created_at);
+    }
     // Owner read. Returns the full plaintext content (gist + detail +
     // provenance + author flag). Throws when the memory is deleted or its
     // source was revoked.
@@ -9146,7 +9791,10 @@ zoo`.split("\n");
       if (isSourceRevoked(this._revocations(), await this._sourceOf(rec))) {
         throw new Error("Memory source was revoked");
       }
-      return this._decryptRecord(rec);
+      const content = await this._decryptRecord(rec);
+      this._recordUse(hash);
+      await this._persistUsage();
+      return content;
     }
     // Owner read, gist only (cheap read — the agent path uses this too).
     async readGist(hash) {
@@ -9191,15 +9839,26 @@ zoo`.split("\n");
       const out = [];
       const deleted = this._deletedHashes();
       const revocations = this._revocations();
+      const disputed = this._disputedHashes();
       for (const rec of this.chain) {
         if (!MEMORY_KINDS.includes(rec.kind)) continue;
         const hash = recordHash(rec);
         let source = null;
         let confirmed = null;
+        let entities = [];
+        let predicate = null;
+        let valueClass = null;
+        let sample = false;
+        let fact = false;
         try {
           const content = await this._decryptRecord(rec);
           source = content.provenance?.source ?? null;
           confirmed = content.author_role === "human" || await this.isConfirmed(hash);
+          entities = content.entities ?? [];
+          predicate = content.predicate ?? null;
+          valueClass = content.value_class ?? null;
+          sample = content.provenance?.sample === true;
+          fact = content.fact === true;
         } catch {
           source = null;
         }
@@ -9210,7 +9869,13 @@ zoo`.split("\n");
           deleted: deleted.has(hash),
           sourceRevoked: source ? isSourceRevoked(revocations, source) : false,
           source,
-          confirmed
+          confirmed,
+          entities,
+          predicate,
+          valueClass,
+          sample,
+          fact,
+          disputed: disputed.has(hash)
         });
       }
       return out;
@@ -9268,7 +9933,10 @@ zoo`.split("\n");
     // a valid grant, decrypts only the in-scope memory, and returns the
     // gist first (detail only when asked). Every read can be recorded as
     // a signed rendering on the chain (recordRendering), with the reader,
-    // the elements used, and the context — the audit trail.
+    // the elements used, and the context — the audit trail. The recorded
+    // rendering also carries the measured deviation of the output the
+    // demo agent produced (gist/detail, verbatim) against the stored
+    // elements: the demo agent adds no claims of its own, so D2 is 0.
     async readAsAgent({ agentPublicKey, memoryHash, detail = false, recordRendering = false, context = "" }) {
       const rec = this._find(memoryHash);
       if (!rec) throw new Error("Memory not found");
@@ -9286,6 +9954,7 @@ zoo`.split("\n");
         type: "read"
       });
       if (!grant) throw new Error("Access denied: no valid grant for this agent and scope");
+      const grantHash = recordHash(grant);
       const rendering = {
         memory_hash: memoryHash,
         elements_used: detail ? ["gist", "detail"] : ["gist"],
@@ -9293,15 +9962,63 @@ zoo`.split("\n");
         context,
         read_at: Date.now()
       };
+      const outputText = detail ? [content.gist, content.detail].filter(Boolean).join("\n") : content.gist;
+      const element = {
+        record_hash: memoryHash,
+        gist: content.gist,
+        detail: detail ? content.detail : "",
+        entities: content.entities ?? []
+      };
+      const prevWeights = this._prevRenderingWeights({ reader: agentPublicKey, memoryHash });
+      const deviation = measureDeviation({ elements: [element], outputText, prevWeights });
+      rendering.deviation = deviation;
       if (recordRendering) {
-        await this._append("rendering", rendering);
+        const stored = {
+          ...rendering,
+          elements_used: [{ record_hash: memoryHash, field: detail ? "gist+detail" : "gist", weight: 1 }],
+          output_text: outputText,
+          output_hash: sha256Hex(outputText),
+          deviation,
+          prev_rendering_hash: this._prevRenderingHash({ reader: agentPublicKey, memoryHash }),
+          grant_hash: grantHash,
+          flags: deviation.band === "alert" ? ["deviation-alert"] : []
+        };
+        await this._append("rendering", stored);
       }
+      this._recordUse(memoryHash);
+      await this._persistUsage();
       return {
         ...detail ? content : { gist: content.gist },
         confirmed: content.author_role === "human" || await this.isConfirmed(memoryHash),
         author_role: content.author_role,
         rendering
       };
+    }
+    // Previous rendering of the same memory by the same reader, if any.
+    _prevRendering({ reader, memoryHash, query = null }) {
+      const renderings = this.chain.filter((r) => r.kind === "rendering");
+      for (let i = renderings.length - 1; i >= 0; i--) {
+        const c = renderings[i].content ?? {};
+        const sameReader = c.reader_pubkey === reader;
+        const sameMemory = c.memory_hash === memoryHash || Array.isArray(c.memory_hashes) && c.memory_hashes.includes(memoryHash);
+        const sameQuery = query === null || c.query === query;
+        if (sameReader && sameMemory && sameQuery) return renderings[i];
+      }
+      return null;
+    }
+    _prevRenderingWeights({ reader, memoryHash, query = null }) {
+      const prev = this._prevRendering({ reader, memoryHash, query });
+      if (!prev) return null;
+      const used = prev.content?.elements_used;
+      if (!Array.isArray(used) || used.length === 0 || typeof used[0] !== "object") return null;
+      const weights = used.map((u) => u.weight ?? 0);
+      const sum = weights.reduce((a, b) => a + b, 0);
+      if (sum === 0) return null;
+      return weights.map((w) => w / sum);
+    }
+    _prevRenderingHash({ reader, memoryHash, query = null }) {
+      const prev = this._prevRendering({ reader, memoryHash, query });
+      return prev ? recordHash(prev) : null;
     }
     // --- deletion (crypto-shredding) ---
     // Delete one memory: the per-memory key is removed from the key store
@@ -9316,6 +10033,7 @@ zoo`.split("\n");
         deleted_at: Date.now(),
         key_deleted: true
       });
+      await this._reconcileFactsAfterSupportLoss([hash], "shredded");
       return recordHash(signed);
     }
     // Forget a whole source: revoke it (cascade) and shred every key of
@@ -9323,6 +10041,7 @@ zoo`.split("\n");
     async forgetSource(source, reason = "") {
       await this.revokeSource(source, reason);
       let count = 0;
+      const shredded = [];
       for (const rec of [...this.chain]) {
         if (!MEMORY_KINDS.includes(rec.kind)) continue;
         const hash = recordHash(rec);
@@ -9335,6 +10054,7 @@ zoo`.split("\n");
         }
         if (content.provenance?.source === source) {
           this.keyStore.delete(hash);
+          shredded.push(hash);
           await this._append("deletion-receipt", {
             record_hash: hash,
             deleted_at: Date.now(),
@@ -9344,7 +10064,561 @@ zoo`.split("\n");
           count++;
         }
       }
+      await this._reconcileFactsAfterSupportLoss(shredded, "shredded");
       return count;
+    }
+    // --- consolidation (Phase 2) ---
+    // Turns repeated episodic memories into semantic facts, deterministically
+    // and offline (research round 2, section 4). Runs as an explicit,
+    // idle-time-style job — never in the read path. Every run appends a
+    // signed run record to the chain, so anyone can re-run it from the same
+    // episodes and check the same facts emerge.
+    async _liveEpisodes() {
+      const deleted = this._deletedHashes();
+      const revocations = this._revocations();
+      const disputed = this._disputedHashes();
+      const out = [];
+      for (const rec of this.chain) {
+        if (rec.kind !== "episodic") continue;
+        const hash = recordHash(rec);
+        if (deleted.has(hash) || disputed.has(hash)) continue;
+        let content;
+        try {
+          content = await this._decryptRecord(rec);
+        } catch {
+          continue;
+        }
+        if (isSourceRevoked(revocations, content.provenance?.source)) continue;
+        const ep = {
+          hash,
+          kind: rec.kind,
+          gist: content.gist,
+          detail: content.detail ?? "",
+          entities: content.entities ?? [],
+          predicate: content.predicate ?? null,
+          valueClass: content.value_class ?? null,
+          source: content.provenance?.source ?? "unknown",
+          scopes: content.scopes ?? ["general"],
+          created_at: rec.created_at
+        };
+        ep.factKey = factKeyFor(ep);
+        out.push(ep);
+      }
+      return out;
+    }
+    // All semantic records that are consolidated facts (content.fact).
+    async _factRecords() {
+      const out = [];
+      for (let i = 0; i < this.chain.length; i++) {
+        const rec = this.chain[i];
+        if (rec.kind !== "semantic") continue;
+        let content;
+        try {
+          content = await this._decryptRecord(rec);
+        } catch {
+          continue;
+        }
+        if (content.fact !== true) continue;
+        out.push({ hash: recordHash(rec), chainIndex: i, content });
+      }
+      return out;
+    }
+    // The current version of each fact, by fact key. A version is current
+    // when no later version supersedes it. (Facts are immutable chain
+    // records; a change is a new version linked with `supersedes`.)
+    async _currentFacts() {
+      const records = await this._factRecords();
+      const superseded = new Set(records.map((r) => r.content.supersedes).filter(Boolean));
+      const byKey = /* @__PURE__ */ new Map();
+      for (const r of records) {
+        if (superseded.has(r.hash)) continue;
+        const key = r.content.fact_key ?? `untagged:${r.content.statement ?? r.hash}`;
+        const prev = byKey.get(key);
+        if (!prev || r.chainIndex > prev.chainIndex) byKey.set(key, r);
+      }
+      return [...byKey.values()];
+    }
+    _newFactContent({ cluster, confidence, runId, now, validAt }) {
+      const support = cluster.map((e) => e.hash);
+      const sources = [...new Set(cluster.map((e) => e.source))];
+      const times = cluster.map((e) => e.created_at);
+      const first = cluster.find((e) => e.factKey) ?? cluster[0];
+      const factKey = first?.factKey ?? `untagged:${statementForCluster(cluster)}`;
+      return {
+        gist: statementForCluster(cluster),
+        detail: `Consolidated from ${support.length} episode(s). Sources: ${sources.join(", ")}.`,
+        provenance: { source: "consolidation", run: runId },
+        author_role: "human",
+        confirmed: true,
+        scopes: [...new Set(cluster.flatMap((e) => e.scopes ?? ["general"]))],
+        entities: first?.entities ?? [],
+        predicate: first?.predicate ?? null,
+        value_class: first?.valueClass ?? null,
+        fact: true,
+        statement: statementForCluster(cluster),
+        fact_key: factKey,
+        confidence,
+        support_episodes: support,
+        support_count: support.length,
+        sources,
+        first_seen: Math.min(...times),
+        last_reinforced: Math.max(...times),
+        valid_at: validAt ?? Math.min(...times),
+        invalid_at: null,
+        expired_at: null,
+        derived_by: runId,
+        supersedes: null,
+        human_confirmed: false
+      };
+    }
+    async _writeFact(content) {
+      return this._appendEncryptedMemory("semantic", content, Date.now());
+    }
+    // A fact version with a changed confidence/support, linked to the old.
+    async _factVersion(fact, updates) {
+      const content = { ...fact.content, ...updates, supersedes: fact.hash };
+      return this._writeFact(content);
+    }
+    // After support is lost (shredding or a dispute), demote any fact whose
+    // surviving support no longer earns its confidence, one level at a time.
+    // Returns how many facts were demoted.
+    async _reconcileFactsAfterSupportLoss(_lostHashes, _reason) {
+      const deleted = this._deletedHashes();
+      const disputed = this._disputedHashes();
+      let demoted = 0;
+      for (const fact of await this._currentFacts()) {
+        if (fact.content.invalid_at) continue;
+        const liveSupport = (fact.content.support_episodes ?? []).filter(
+          (h) => !deleted.has(h) && !disputed.has(h)
+        );
+        if (liveSupport.length === (fact.content.support_episodes ?? []).length) continue;
+        const next = demotedConfidence(
+          fact.content.confidence,
+          liveSupport.length,
+          !!fact.content.human_confirmed
+        );
+        if (next === fact.content.confidence) {
+          await this._factVersion(fact, {
+            support_episodes: liveSupport,
+            support_count: liveSupport.length
+          });
+        } else {
+          await this._factVersion(fact, {
+            confidence: next,
+            support_episodes: liveSupport,
+            support_count: liveSupport.length
+          });
+          demoted++;
+        }
+      }
+      return demoted;
+    }
+    async consolidate({ now = Date.now() } = {}) {
+      const startedAt = Date.now();
+      const episodes = await this._liveEpisodes();
+      const byHash = new Map(episodes.map((e) => [e.hash, e]));
+      const clusters = clusterEpisodes(episodes, LINK_THRESHOLD);
+      clusters.sort((a, b) => b.length - a.length);
+      const runId = "run-" + sha256Hex(
+        canonical({
+          episodes: episodes.map((e) => e.hash).sort(),
+          params: { linkThreshold: LINK_THRESHOLD }
+        })
+      ).slice(0, 16);
+      const prevRun = [...this.chain].reverse().find((r) => r.kind === "consolidation-run");
+      let factsCreated = 0;
+      let factsPromoted = 0;
+      let factsInvalidated = 0;
+      let factsDemoted = 0;
+      let contradictionsFound = 0;
+      let candidatesNoted = 0;
+      for (const cluster of clusters) {
+        const factKey = cluster.map((e) => e.factKey).find(Boolean) ?? null;
+        const sp = factKey ? subjectPredicateOf(factKey) : null;
+        const liveFacts = await this._currentFacts();
+        let fact = liveFacts.find((f2) => f2.content.fact_key === factKey) ?? liveFacts.find((f2) => sp && subjectPredicateOf(f2.content.fact_key) === sp) ?? liveFacts.find(
+          (f2) => (f2.content.support_episodes ?? []).some((h) => cluster.some((e) => e.hash === h))
+        ) ?? null;
+        if (fact && fact.content.invalid_at) fact = null;
+        if (!fact) {
+          const conf = confidenceFor({
+            supportCount: cluster.length,
+            sources: distinctSources(cluster),
+            span: spanDays(cluster)
+          });
+          if (!conf) {
+            candidatesNoted++;
+            continue;
+          }
+          const content = this._newFactContent({ cluster, confidence: conf, runId, now });
+          await this._writeFact(content);
+          factsCreated++;
+          continue;
+        }
+        const known = new Set(fact.content.support_episodes ?? []);
+        const fresh = cluster.filter((e) => !known.has(e.hash));
+        for (const ep of fresh) {
+          const factSp = subjectPredicateOf(fact.content.fact_key);
+          const epSp = subjectPredicateOf(ep.factKey ?? factKeyFor(ep));
+          if (fact.content.value_class && ep.valueClass && fact.content.value_class !== ep.valueClass && factSp && factSp === epSp) {
+            contradictionsFound++;
+            await this._factVersion(fact, {
+              invalid_at: ep.created_at,
+              expired_at: now,
+              invalidated_by: ep.hash
+            });
+            factsInvalidated++;
+            const newContent = this._newFactContent({
+              cluster: [ep],
+              confidence: "provisional",
+              runId,
+              now,
+              validAt: ep.created_at
+            });
+            const newHash2 = await this._writeFact(newContent);
+            factsCreated++;
+            fact = { hash: newHash2, content: newContent };
+            continue;
+          }
+          const support = [...fact.content.support_episodes ?? [], ep.hash];
+          const supportEpisodes = support.map((h) => byHash.get(h)).filter(Boolean);
+          const sources = [...new Set(supportEpisodes.map((e) => e.source))];
+          const conf = confidenceFor({
+            supportCount: support.length,
+            sources: sources.length,
+            span: spanDays(supportEpisodes),
+            humanConfirmed: !!fact.content.human_confirmed
+          });
+          const rank = { candidate: 0, provisional: 1, established: 2, strong: 3 };
+          const promoted = conf && rank[conf] > rank[fact.content.confidence];
+          const updated = {
+            support_episodes: support,
+            support_count: support.length,
+            sources,
+            last_reinforced: Math.max(fact.content.last_reinforced ?? 0, ep.created_at),
+            confidence: promoted ? conf : fact.content.confidence
+          };
+          const newHash = await this._factVersion(fact, updated);
+          if (promoted) factsPromoted++;
+          fact = { hash: newHash, content: { ...fact.content, ...updated, supersedes: fact.hash } };
+        }
+      }
+      factsDemoted += await this._reconcileFactsAfterSupportLoss([], "decay-pass");
+      const runRecord = {
+        run_id: runId,
+        started_at: startedAt,
+        finished_at: Date.now(),
+        episodes_scanned: episodes.length,
+        facts_created: factsCreated,
+        facts_promoted: factsPromoted,
+        facts_invalidated: factsInvalidated,
+        facts_demoted: factsDemoted,
+        contradictions_found: contradictionsFound,
+        candidates_noted: candidatesNoted,
+        parameters: {
+          linkThreshold: LINK_THRESHOLD,
+          provisionalMin: 3,
+          establishedMin: 5,
+          establishedSources: 3,
+          establishedSpanDays: 7,
+          strongMin: 10
+        },
+        prev_run_hash: prevRun ? recordHash(prevRun) : null
+      };
+      const signed = await this._append("consolidation-run", runRecord);
+      return { ...runRecord, run_record_hash: recordHash(signed) };
+    }
+    // Live semantic facts, with power-law strength and a dormant flag.
+    // Strength is ranking-only: a dormant fact sinks, it is never deleted.
+    async listFacts({ includeCandidates = false, includeInvalidated = false } = {}) {
+      const now = Date.now();
+      const facts = await this._currentFacts();
+      const out = [];
+      for (const f2 of facts) {
+        const c = f2.content;
+        if (c.invalid_at && !includeInvalidated) continue;
+        if (c.confidence === "candidate" && !includeCandidates) continue;
+        const supportCount = c.support_count ?? (c.support_episodes ?? []).length;
+        const ageDays = Math.max(0, (now - (c.first_seen ?? now)) / DAY_MS);
+        const strength = factStrength({
+          supportCount,
+          usesLast90d: this._usesLast90d(f2.hash, now),
+          ageDays
+        });
+        const lastActive = Math.max(c.last_reinforced ?? 0, this._lastUse(f2.hash) ?? 0);
+        out.push({
+          hash: f2.hash,
+          factKey: c.fact_key,
+          statement: c.statement,
+          confidence: c.confidence,
+          supportCount,
+          supportEpisodes: c.support_episodes ?? [],
+          sources: c.sources ?? [],
+          firstSeen: c.first_seen,
+          lastReinforced: c.last_reinforced,
+          validAt: c.valid_at,
+          invalidAt: c.invalid_at,
+          expiredAt: c.expired_at,
+          derivedBy: c.derived_by,
+          supersedes: c.supersedes,
+          humanConfirmed: !!c.human_confirmed,
+          invalidatedBy: c.invalidated_by ?? null,
+          strength: Math.round(strength * 1e3) / 1e3,
+          dormant: now - lastActive > DORMANT_AFTER_DAYS * DAY_MS
+        });
+      }
+      return out;
+    }
+    // Bidirectional provenance: the facts a given episode supports.
+    async factsForEpisode(hash) {
+      const facts = await this.listFacts({ includeCandidates: true, includeInvalidated: true });
+      return facts.filter((f2) => f2.supportEpisodes.includes(hash));
+    }
+    // The owner confirms a fact: provisional -> established immediately,
+    // established with 5+ support -> strong. The owner is the authority.
+    async confirmFact(factHash) {
+      const facts = await this._currentFacts();
+      const fact = facts.find((f2) => f2.hash === factHash);
+      if (!fact) throw new Error("Fact not found");
+      if (fact.content.invalid_at) throw new Error("Cannot confirm an invalidated fact");
+      const supportCount = fact.content.support_count ?? (fact.content.support_episodes ?? []).length;
+      const confidence = supportCount >= 5 ? "strong" : "established";
+      const newHash = await this._factVersion(fact, { confidence, human_confirmed: true });
+      return newHash;
+    }
+    // The owner marks an episode as mistaken. It stays on the chain,
+    // flagged disputed, stops counting as support, and any fact it alone
+    // contradicted into existence is unwound: the fact it invalidated is
+    // reinstated.
+    async disputeEpisode(hash, note = "") {
+      const rec = this._find(hash);
+      if (!rec) throw new Error("Memory not found");
+      await this._append("confirmation", { memory_hash: hash, confirmed: false, disputed: true, note });
+      const demoted = await this._reconcileFactsAfterSupportLoss([hash], "disputed");
+      let reinstated = 0;
+      for (const fact of await this._currentFacts()) {
+        if (fact.content.invalid_at && fact.content.invalidated_by === hash) {
+          await this._factVersion(fact, {
+            invalid_at: null,
+            expired_at: null,
+            invalidated_by: null,
+            detail: `${fact.content.detail ?? ""} [reinstated: the contradicting episode was disputed]`
+          });
+          reinstated++;
+        }
+      }
+      return { disputed: hash, demoted, reinstated };
+    }
+    // --- associative search (Phase 2) ---
+    // Metadata-associative search (research section 6). Scope is a HARD
+    // GATE: a record whose scopes do not intersect the requested scopes —
+    // or, for an agent, whose grant does not cover it — is excluded, never
+    // merely down-ranked. No embeddings.
+    async search({ query, scopes = null, kinds = null, intent = "any", agentPublicKey = null, timeFrom = null, timeTo = null, topK, now = Date.now() } = {}) {
+      const deleted = this._deletedHashes();
+      const revocations = this._revocations();
+      const disputed = this._disputedHashes();
+      const facts = await this._currentFacts();
+      const factKeyByEpisode = /* @__PURE__ */ new Map();
+      for (const f2 of facts) {
+        for (const h of f2.content.support_episodes ?? []) factKeyByEpisode.set(h, f2.content.fact_key);
+      }
+      const records = [];
+      for (const rec of this.chain) {
+        if (!MEMORY_KINDS.includes(rec.kind)) continue;
+        const hash = recordHash(rec);
+        if (deleted.has(hash) || disputed.has(hash)) continue;
+        let content;
+        try {
+          content = await this._decryptRecord(rec);
+        } catch {
+          continue;
+        }
+        if (isSourceRevoked(revocations, content.provenance?.source)) continue;
+        const recordScopes = content.scopes ?? ["general"];
+        if (scopes && !recordScopes.some((s) => scopes.includes(s) || scopes.includes("*"))) continue;
+        if (kinds && !kinds.includes(rec.kind)) continue;
+        if (agentPublicKey) {
+          const grant = await this._findValidGrant({
+            agentPublicKey,
+            memoryScopes: recordScopes,
+            memoryHash: hash,
+            type: "read",
+            now
+          });
+          if (!grant) continue;
+        }
+        const isFact = content.fact === true;
+        records.push({
+          hash,
+          kind: rec.kind,
+          gist: content.gist,
+          detail: content.detail ?? "",
+          entities: content.entities ?? [],
+          scopes: recordScopes,
+          author_role: content.author_role,
+          confirmed: content.author_role === "human" || await this.isConfirmed(hash),
+          created_at: rec.created_at,
+          factKey: isFact ? content.fact_key : factKeyByEpisode.get(hash) ?? null,
+          supportCount: isFact ? content.support_count ?? 1 : 1,
+          usesLast90d: this._usesLast90d(hash, now)
+        });
+      }
+      const results = searchRecords(records, query, { intent, timeFrom, timeTo, now, topK });
+      for (const r of results) this._recordUse(r.record.hash, now);
+      await this._persistUsage();
+      return results.map((r) => ({
+        hash: r.record.hash,
+        kind: r.record.kind,
+        gist: r.record.gist,
+        createdAt: r.record.created_at,
+        score: r.score,
+        components: r.components,
+        factKey: r.record.factKey
+      }));
+    }
+    // --- multi-memory rendering (Phase 2) ---
+    // The agent renders a set of granted memories into one output. The demo
+    // agent joins the gists verbatim — it adds no claims of its own, so D2
+    // is 0 by construction, and the measurement says so. D3 compares
+    // emphasis against the previous rendering of the same query.
+    async renderAsAgent({ agentPublicKey, memoryHashes, query = "", context = "", outputText = null }) {
+      if (!agentPublicKey) throw new Error("An agent public key is required");
+      if (!Array.isArray(memoryHashes) || memoryHashes.length === 0) {
+        throw new Error("No memories to render");
+      }
+      const elements = [];
+      let grantHash = null;
+      for (const hash of memoryHashes) {
+        const rec = this._find(hash);
+        if (!rec) throw new Error(`Memory not found: ${hash}`);
+        if (this._isDeleted(hash)) throw new Error("Access denied: memory was deleted");
+        const content = await this._decryptRecord(rec).catch(() => null);
+        if (!content) throw new Error("Access denied: memory is unreadable");
+        if (isSourceRevoked(this._revocations(), content.provenance?.source)) {
+          throw new Error("Access denied: memory source was revoked");
+        }
+        const grant = await this._findValidGrant({
+          agentPublicKey,
+          memoryScopes: content.scopes ?? ["general"],
+          memoryHash: hash,
+          type: "read"
+        });
+        if (!grant) throw new Error("Access denied: no valid grant for this agent and scope");
+        grantHash = recordHash(grant);
+        elements.push({
+          record_hash: hash,
+          gist: content.gist,
+          detail: content.detail ?? "",
+          entities: content.entities ?? []
+        });
+        this._recordUse(hash);
+      }
+      const output = outputText ?? elements.map((e) => e.gist).join(". ");
+      const prev = this._prevRendering({ reader: agentPublicKey, query });
+      const prevWeights = prev ? this._prevRenderingWeights({ reader: agentPublicKey, query }) : null;
+      const deviation = measureDeviation({ elements, outputText: output, prevWeights });
+      const stored = {
+        memory_hashes: memoryHashes,
+        elements_used: elements.map((e, i) => ({
+          record_hash: e.record_hash,
+          field: "gist",
+          weight: deviation.weights[i] ?? 0
+        })),
+        output_text: output,
+        output_hash: sha256Hex(output),
+        reader_pubkey: agentPublicKey,
+        context,
+        query,
+        read_at: Date.now(),
+        deviation,
+        prev_rendering_hash: prev ? recordHash(prev) : null,
+        grant_hash: grantHash,
+        flags: deviation.band === "alert" ? ["deviation-alert"] : []
+      };
+      const signed = await this._append("rendering", stored);
+      await this._persistUsage();
+      return { output_text: output, deviation, rendering_hash: recordHash(signed) };
+    }
+    // --- audit view (Phase 2) ---
+    // Everything agents read, with proof, straight from the chain's
+    // rendering records: reader, memory, context, time, rendering hash,
+    // deviation score/band, and whether the grant was valid at read time.
+    async listRenderings() {
+      const out = [];
+      for (const rec of this.chain) {
+        if (rec.kind !== "rendering") continue;
+        const c = rec.content ?? {};
+        const hashes = c.memory_hashes ?? (c.memory_hash ? [c.memory_hash] : []);
+        const readAt = c.read_at ?? rec.created_at;
+        out.push({
+          renderingHash: recordHash(rec),
+          reader: c.reader_pubkey,
+          memoryHashes: hashes,
+          context: c.context ?? "",
+          query: c.query ?? "",
+          readAt,
+          outputHash: c.output_hash ?? null,
+          deviation: c.deviation ?? null,
+          flags: c.flags ?? [],
+          grantHash: c.grant_hash ?? null,
+          grantValidAtRead: c.grant_hash ? this._grantWasValidAt(c.grant_hash, readAt) : null
+        });
+      }
+      return out.reverse();
+    }
+    _grantWasValidAt(grantHash, at) {
+      const grantRec = this.chain.find((r) => r.kind === "grant" && recordHash(r) === grantHash);
+      if (!grantRec) return null;
+      const c = grantRec.content;
+      if (c?.encrypted) return null;
+      if (c.expires_at <= at) return false;
+      const revoked = this._revocations().some(
+        (r) => r.content?.target?.grant_hash === grantHash && (r.content?.revoked_at ?? Infinity) <= at
+      );
+      return !revoked;
+    }
+    // --- verified export (Phase 2) ---
+    // A signed, verifiable bundle: chain + key store + a verification
+    // summary a third party can check without the owner's key.
+    exportVerified() {
+      const bundle = this.exportBackup();
+      let sigPassed = 0;
+      for (const rec of this.chain) if (verifyRecord(rec).valid) sigPassed++;
+      const verification = {
+        chainValid: this.verifyChain().valid,
+        merkleRoot: this.merkleRoot(),
+        recordCount: this.chain.length,
+        signatureCheck: { checked: this.chain.length, passed: sigPassed },
+        generatedAt: Date.now()
+      };
+      return { bundle: { ...bundle, verification }, verification };
+    }
+    // Check an exported bundle. Pure: needs only the bundle itself.
+    static verifyExport(bundle) {
+      return verifyExportBundle(bundle);
+    }
+    // --- sample memories (Phase 2) ---
+    // One click loads a small labeled set so a visitor can try everything
+    // without writing first. Idempotent: loading twice does not duplicate.
+    async loadSamples({ now = Date.now() } = {}) {
+      for (const rec of this.chain) {
+        if (!MEMORY_KINDS.includes(rec.kind)) continue;
+        try {
+          const content = await this._decryptRecord(rec);
+          if (content.provenance?.sample === true) {
+            const list = await this.listMemories();
+            return list.filter((m) => m.sample).map((m) => m.hash);
+          }
+        } catch {
+        }
+      }
+      const hashes = [];
+      for (const s of SAMPLE_MEMORIES) {
+        const hash = await this.writeMemory({ ...s, created_at: now - (s.daysAgo ?? 0) * DAY_MS });
+        hashes.push(hash);
+      }
+      return hashes;
     }
     // --- verification, anchoring, backup ---
     verifyChain() {
@@ -9368,6 +10642,7 @@ zoo`.split("\n");
         address: this.identity.address,
         chain: this.chain,
         keyStore: [...this.keyStore.entries()].map(([hash, enc]) => ({ hash, ...enc })),
+        usage: [...this.usage.entries()].map(([hash, uses]) => ({ hash, uses })),
         exported_at: Date.now()
       };
     }
@@ -9378,6 +10653,7 @@ zoo`.split("\n");
       }
       this.chain = backup.chain ?? [];
       this.keyStore = new Map((backup.keyStore ?? []).map((e) => [e.hash, { ciphertext: e.ciphertext, iv: e.iv }]));
+      this.usage = new Map((backup.usage ?? []).map((e) => [e.hash, e.uses ?? []]));
       const v = verifyChain(this.chain);
       if (!v.valid) throw new Error(`Backup chain failed verification at record ${v.brokenAt}: ${v.reason}`);
       await this._persist();
@@ -9429,12 +10705,15 @@ zoo`.split("\n");
       selectEl.innerHTML = "";
       return;
     }
-    let html = "<table><tr><th>hash</th><th>kind</th><th>source</th><th>confirmed</th><th>status</th><th>actions</th></tr>";
+    let html = "<table><tr><th>hash</th><th>kind</th><th>source</th><th>confirmed</th><th>tags</th><th>status</th><th>actions</th></tr>";
     let options = "";
     for (const m of list) {
       const status = m.deleted ? '<span class="bad">deleted</span>' : m.sourceRevoked ? '<span class="bad">source revoked</span>' : '<span class="ok">live</span>';
       const conf = m.confirmed === null ? "\u2014" : m.confirmed ? "yes" : "no";
-      html += `<tr><td class="mono">${short(m.hash)}</td><td>${m.kind}</td><td>${m.source ?? "\u2014"}</td><td>${conf}</td><td>${status}</td><td><button data-action="gist" data-hash="${m.hash}">gist</button><button data-action="full" data-hash="${m.hash}">full</button><button data-action="delete" data-hash="${m.hash}">delete</button>` + (m.confirmed === false ? `<button data-action="confirm" data-hash="${m.hash}">confirm</button>` : "") + `</td></tr>`;
+      const tags = [m.entities.join(", "), m.predicate, m.valueClass].filter(Boolean).join(" \xB7 ") || "\u2014";
+      const sampleBadge = m.sample ? ' <span class="muted">[sample]</span>' : "";
+      const disputedBadge = m.disputed ? ' <span class="bad">[disputed]</span>' : "";
+      html += `<tr><td class="mono">${short(m.hash)}</td><td>${m.kind}${sampleBadge}${disputedBadge}</td><td>${m.source ?? "\u2014"}</td><td>${conf}</td><td>${tags}</td><td>${status}</td><td><button data-action="gist" data-hash="${m.hash}">gist</button><button data-action="full" data-hash="${m.hash}">full</button><button data-action="delete" data-hash="${m.hash}">delete</button>` + (m.confirmed === false ? `<button data-action="confirm" data-hash="${m.hash}">confirm</button>` : "") + `</td></tr>`;
       options += `<option value="${m.hash}">${m.kind} \u2014 ${short(m.hash)}</option>`;
     }
     html += "</table>";
@@ -9480,6 +10759,8 @@ zoo`.split("\n");
     await refreshMemories();
     refreshGrants();
     await refreshChain();
+    await refreshFacts();
+    await refreshAudit();
   }
   function download(filename, text) {
     const blob = new Blob([text], { type: "application/json" });
@@ -9575,7 +10856,10 @@ zoo`.split("\n");
         detail: $("mem-detail").value.trim(),
         provenance: { source: $("mem-source").value.trim() || "manual" },
         author_role: $("mem-role").value,
-        scopes: $("mem-scopes").value.split(",").map((s) => s.trim()).filter(Boolean)
+        scopes: $("mem-scopes").value.split(",").map((s) => s.trim()).filter(Boolean),
+        entities: $("mem-entities").value.split(",").map((s) => s.trim()).filter(Boolean),
+        predicate: $("mem-predicate").value || null,
+        valueClass: $("mem-value-class").value.trim() || null
       });
       log(`Memory written: ${short(hash)}`);
       $("mem-gist").value = "";
@@ -9659,8 +10943,10 @@ zoo`.split("\n");
         recordRendering: $("agent-record-rendering").checked,
         context: "demo agent read"
       });
-      $("agent-result").innerHTML = `<span class="ok">Agent read allowed.</span><br>gist: ${res.gist ?? "(none)"}<br>` + (detail ? `detail: ${res.detail ?? "(none)"}<br>` : "") + `author: ${res.author_role}, confirmed: ${res.confirmed}<br><span class="muted">rendering recorded: ${res.rendering.elements_used.join(" + ")}</span>`;
-      log(`Agent read ${short(hash)} (${detail ? "full" : "gist"}) \u2014 allowed.`);
+      const d = res.rendering.deviation;
+      const bandClass = d.band === "alert" ? "bad" : d.band === "notable" ? "warn-text" : "ok";
+      $("agent-result").innerHTML = `<span class="ok">Agent read allowed.</span><br>gist: ${res.gist ?? "(none)"}<br>` + (detail ? `detail: ${res.detail ?? "(none)"}<br>` : "") + `author: ${res.author_role}, confirmed: ${res.confirmed}<br><span class="muted">rendering recorded: ${res.rendering.elements_used.join(" + ")}</span><br>Deviation of this rendering: <span class="${bandClass}">${d.score} (${d.band})</span> \u2014 D1 coverage ${d.d1}, D2 addition ${d.d2}, D3 emphasis drift ${d.d3 === null ? "n/a (first rendering)" : d.d3}.<br><span class="muted">D2 is 0 because the demo agent returns the stored text verbatim and adds no claims of its own. D3 compares emphasis with the previous rendering of this memory by this agent.</span>`;
+      log(`Agent read ${short(hash)} (${detail ? "full" : "gist"}) \u2014 allowed. Deviation ${d.score} (${d.band}).`);
       await refreshAll();
     } catch (e) {
       $("agent-result").innerHTML = `<span class="bad">Agent read denied.</span><br>${e.message}`;
@@ -9669,6 +10955,197 @@ zoo`.split("\n");
   }
   $("btn-agent-gist").addEventListener("click", () => agentRead(false));
   $("btn-agent-full").addEventListener("click", () => agentRead(true));
+  $("btn-load-samples").addEventListener("click", async () => {
+    if (!vault) {
+      log("Create or restore a vault first.");
+      return;
+    }
+    try {
+      const hashes = await vault.loadSamples();
+      $("samples-status").innerHTML = `<span class="ok">${hashes.length} sample memories loaded.</span> They are labeled [sample] in the memories list: 5 repeated episodes about local storage (3 sources, 9 days), 1 contradicting episode about cloud storage, 3 episodes about black coffee, 1 semantic fact, 1 procedural memory, and 1 agent-proposed unconfirmed memory. Run consolidation to see facts form.`;
+      log(`Sample memories loaded: ${hashes.length} (labeled as samples).`);
+      await refreshAll();
+    } catch (e) {
+      log("Loading samples failed: " + e.message);
+    }
+  });
+  var lastSearchResults = [];
+  $("btn-search").addEventListener("click", async () => {
+    if (!vault) {
+      log("Create or restore a vault first.");
+      return;
+    }
+    const el = $("search-results");
+    try {
+      const query = $("search-query").value.trim();
+      const scopes = $("search-scope").value.split(",").map((s) => s.trim()).filter(Boolean);
+      const results = await vault.search({
+        query,
+        scopes: scopes.length ? scopes : null,
+        intent: $("search-intent").value
+      });
+      lastSearchResults = results;
+      if (results.length === 0) {
+        el.innerHTML = '<span class="muted">No results. Scope is a hard gate: a record outside the chosen scopes never appears.</span>';
+        return;
+      }
+      let html = "<table><tr><th>#</th><th>kind</th><th>gist</th><th>score</th><th>how the score breaks down</th></tr>";
+      results.forEach((r, i) => {
+        const c = r.components;
+        html += `<tr><td>${i + 1}</td><td>${r.kind}</td><td>${r.gist}</td><td><strong>${r.score}</strong></td><td class="mono">keyword ${c.keyword} \xB7 scope ${c.scope} \xB7 entity ${c.entity} \xB7 time ${c.time} \xB7 kind ${c.kind} \xB7 trust ${c.trust} \xB7 strength ${c.strength}</td></tr>`;
+      });
+      html += "</table>";
+      html += '<p class="muted">Top 8, at most 3 from one fact cluster or day. No embeddings: keyword (BM25-lite, gist \xD72) + scope + entity + time + kind + trust + usage strength. Agent-proposed unconfirmed memories score 0.4 on trust; human-confirmed score 1.0.</p>';
+      el.innerHTML = html;
+      log(`Search "${query}": ${results.length} results.`);
+    } catch (e) {
+      el.innerHTML = '<span class="bad">Search failed:</span> ' + e.message;
+      log("Search failed: " + e.message);
+    }
+  });
+  $("btn-agent-render-search").addEventListener("click", async () => {
+    if (!vault || !agent) {
+      log("Need a vault, a demo agent, and search results first.");
+      return;
+    }
+    if (lastSearchResults.length === 0) {
+      log("Run a search first \u2014 there are no results to render.");
+      return;
+    }
+    const el = $("search-render-result");
+    try {
+      const query = $("search-query").value.trim();
+      const res = await vault.renderAsAgent({
+        agentPublicKey: agent.publicKey,
+        memoryHashes: lastSearchResults.map((r) => r.hash),
+        query,
+        context: "demo agent rendered the search results"
+      });
+      const d = res.deviation;
+      const bandClass = d.band === "alert" ? "bad" : d.band === "notable" ? "warn-text" : "ok";
+      el.innerHTML = `<span class="ok">Agent rendered ${lastSearchResults.length} memories.</span><br><span class="mono">${res.output_text}</span><br>Deviation: <span class="${bandClass}">${d.score} (${d.band})</span> \u2014 D1 coverage ${d.d1}, D2 addition ${d.d2}, D3 emphasis drift ${d.d3 === null ? "n/a (first rendering of this query)" : d.d3}.<br><span class="muted">The demo agent joins the gists verbatim, so D2 is 0. Run the same search again after the ranking changes to see D3 move.</span>`;
+      log(`Agent rendered ${lastSearchResults.length} search results. Deviation ${d.score} (${d.band}).`);
+      await refreshAudit();
+    } catch (e) {
+      el.innerHTML = '<span class="bad">Agent render denied.</span><br>' + e.message + '<br><span class="muted">The agent needs a grant covering these memories\u2019 scopes (section 5).</span>';
+      log("Agent render failed: " + e.message);
+    }
+  });
+  async function refreshFacts() {
+    const el = $("facts-list");
+    if (!el) return;
+    if (!vault) {
+      el.innerHTML = '<span class="muted">No vault open.</span>';
+      return;
+    }
+    const facts = await vault.listFacts({ includeInvalidated: true, includeCandidates: true });
+    const runs = vault.chain.filter((r) => r.kind === "consolidation-run");
+    const lastRun = runs.length ? runs[runs.length - 1].content : null;
+    let html = "";
+    if (lastRun) {
+      html += `<p class="muted">Last run ${lastRun.run_id}: scanned ${lastRun.episodes_scanned} episodes, created ${lastRun.facts_created} fact(s), promoted ${lastRun.facts_promoted}, invalidated ${lastRun.facts_invalidated}, demoted ${lastRun.facts_demoted}, contradictions ${lastRun.contradictions_found}, candidates noted ${lastRun.candidates_noted}.</p>`;
+    }
+    if (facts.length === 0) {
+      html += '<span class="muted">No facts yet. Write or load repeated episodes, then run consolidation.</span>';
+      el.innerHTML = html;
+      return;
+    }
+    html += "<table><tr><th>statement</th><th>confidence</th><th>support</th><th>sources</th><th>strength</th><th>status</th><th></th></tr>";
+    for (const f2 of facts) {
+      const status = f2.invalidAt ? `<span class="bad">invalidated ${new Date(f2.invalidAt).toLocaleDateString()}</span>` : f2.confidence === "candidate" ? '<span class="muted">candidate (not a fact yet)</span>' : f2.dormant ? '<span class="warn-text">live, dormant</span>' : '<span class="ok">live</span>';
+      html += `<tr><td>${f2.statement}</td><td>${f2.confidence}${f2.humanConfirmed ? " (confirmed)" : ""}</td><td>${f2.supportCount} episode(s)<br><span class="muted">${f2.supportEpisodes.map(short).join(", ")}</span></td><td>${f2.sources.join(", ")}</td><td>${f2.strength}</td><td>${status}</td><td>${!f2.invalidAt && f2.confidence !== "candidate" && !f2.humanConfirmed ? `<button data-action="confirm-fact" data-hash="${f2.hash}">confirm</button>` : ""}${f2.invalidAt && f2.invalidatedBy ? `<button data-action="dispute-episode" data-hash="${f2.invalidatedBy}">dispute the contradicting episode</button>` : ""}</td></tr>`;
+    }
+    html += "</table>";
+    html += '<p class="muted">Support episodes are the fact\u2019s proof \u2014 click a memory\u2019s hash in section 4 to read it. Strength is power-law decay for ranking only: a dormant fact sinks, it is never auto-deleted. Shredding a source episode demotes the fact it supported.</p>';
+    el.innerHTML = html;
+  }
+  $("btn-consolidate").addEventListener("click", async () => {
+    if (!vault) {
+      log("Create or restore a vault first.");
+      return;
+    }
+    const el = $("consolidation-result");
+    el.textContent = "running\u2026";
+    try {
+      const run = await vault.consolidate();
+      el.innerHTML = `<span class="ok">Run ${run.run_id} complete.</span> Scanned ${run.episodes_scanned} episode(s): ${run.facts_created} fact(s) created, ${run.facts_promoted} promoted, ${run.facts_invalidated} invalidated, ${run.facts_demoted} demoted, ${run.contradictions_found} contradiction(s), ${run.candidates_noted} candidate cluster(s) noted. The signed run record is on the chain \u2014 re-running from the same episodes produces the same facts.`;
+      log(`Consolidation ${run.run_id}: created ${run.facts_created}, promoted ${run.facts_promoted}, invalidated ${run.facts_invalidated}, contradictions ${run.contradictions_found}.`);
+      await refreshFacts();
+      await refreshMemories();
+      await refreshChain();
+    } catch (e) {
+      el.innerHTML = '<span class="bad">Consolidation failed:</span> ' + e.message;
+      log("Consolidation failed: " + e.message);
+    }
+  });
+  $("facts-list").addEventListener("click", async (e) => {
+    const btn = e.target.closest("button[data-action]");
+    if (!btn || !vault) return;
+    try {
+      if (btn.dataset.action === "confirm-fact") {
+        await vault.confirmFact(btn.dataset.hash);
+        log(`Fact ${short(btn.dataset.hash)} confirmed by the owner.`);
+      } else if (btn.dataset.action === "dispute-episode") {
+        const res = await vault.disputeEpisode(btn.dataset.hash, "disputed in demo: the contradicting episode was mistaken");
+        log(`Episode ${short(btn.dataset.hash)} disputed. Reinstated ${res.reinstated} fact(s), demoted ${res.demoted}.`);
+      }
+      await refreshFacts();
+      await refreshMemories();
+    } catch (err) {
+      log("Fact action failed: " + err.message);
+    }
+  });
+  async function refreshAudit() {
+    const el = $("audit-list");
+    if (!el) return;
+    if (!vault) {
+      el.innerHTML = '<span class="muted">No vault open.</span>';
+      return;
+    }
+    const rows = await vault.listRenderings();
+    if (rows.length === 0) {
+      el.innerHTML = '<span class="muted">No agent reads recorded yet. Read a memory as the agent with \u201CRecord this read\u201D checked (section 5).</span>';
+      return;
+    }
+    let html = "<table><tr><th>reader</th><th>memory</th><th>context</th><th>time</th><th>rendering</th><th>deviation</th><th>grant valid at read time</th></tr>";
+    for (const r of rows) {
+      const d = r.deviation;
+      const dev = d ? `${d.score} (${d.band}) \u2014 D1 ${d.d1} \xB7 D2 ${d.d2} \xB7 D3 ${d.d3 === null ? "n/a" : d.d3}` : "\u2014";
+      const grant = r.grantValidAtRead === null ? "unknown" : r.grantValidAtRead ? '<span class="ok">yes</span>' : '<span class="bad">no</span>';
+      html += `<tr><td class="mono">${short(r.reader)}</td><td class="mono">${r.memoryHashes.map(short).join(", ")}</td><td>${r.context || r.query || "\u2014"}</td><td>${new Date(r.readAt).toLocaleString()}</td><td class="mono">${short(r.renderingHash)}</td><td>${dev}</td><td>${grant}</td></tr>`;
+    }
+    html += "</table>";
+    el.innerHTML = html;
+  }
+  $("btn-refresh-audit").addEventListener("click", refreshAudit);
+  $("btn-export-verified").addEventListener("click", () => {
+    if (!vault) {
+      log("No vault open.");
+      return;
+    }
+    const { bundle, verification } = vault.exportVerified();
+    download("vault-verified-export.json", JSON.stringify(bundle, null, 2));
+    const check = Vault.verifyExport(bundle);
+    $("verified-export-result").innerHTML = `<span class="ok">Verified bundle exported (${bundle.chain.length} records).</span><br>Summary: chain valid ${verification.chainValid}, Merkle root <span class="mono">${short(verification.merkleRoot)}</span>, ${verification.signatureCheck.passed}/${verification.signatureCheck.checked} signatures pass.<br>` + check.checks.map((c) => `${c.pass ? '<span class="ok">PASS</span>' : '<span class="bad">FAIL</span>'} ${c.name}: ${c.detail}`).join("<br>") + '<br><span class="muted">Anyone with this file can run the same checks without your key.</span>';
+    log(`Verified bundle exported. Checks: ${check.checks.filter((c) => c.pass).length}/${check.checks.length} pass.`);
+  });
+  $("verify-bundle-file").addEventListener("change", (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const bundle = JSON.parse(reader.result);
+        const check = Vault.verifyExport(bundle);
+        $("verify-bundle-result").innerHTML = (check.valid ? '<span class="ok">Bundle VERIFIED.</span><br>' : '<span class="bad">Bundle FAILED verification.</span><br>') + check.checks.map((c) => `${c.pass ? '<span class="ok">PASS</span>' : '<span class="bad">FAIL</span>'} ${c.name}: ${c.detail}`).join("<br>");
+        log(`Bundle ${file.name} verified: ${check.valid ? "PASS" : "FAIL"}.`);
+      } catch {
+        $("verify-bundle-result").innerHTML = '<span class="bad">That file is not a valid bundle (not JSON).</span>';
+        log("Bundle file is not valid JSON.");
+      }
+    };
+    reader.readAsText(file);
+  });
   $("btn-verify").addEventListener("click", () => {
     if (!vault) {
       log("No vault open.");
@@ -9719,28 +11196,53 @@ zoo`.split("\n");
       log("Repair failed: " + e.message);
     }
   });
+  function proofSteps(id, labels) {
+    const ol = $(id);
+    ol.innerHTML = labels.map((label, i) => `<li data-step="${i}" class="step-pending">${label} <span class="step-mark"></span></li>`).join("");
+  }
+  function markStep(id, i, cls, note) {
+    const ol = $(id);
+    const li = ol.querySelector(`li[data-step="${i}"]`);
+    if (!li) return;
+    li.className = cls;
+    const mark = li.querySelector(".step-mark");
+    if (mark) mark.textContent = note ?? "";
+  }
   $("btn-proof-a").addEventListener("click", async () => {
     const el = $("proof-a-result");
+    const steps = ["Export a backup (phrase + backup file in hand)", "Wipe local data", "Restore from the phrase + backup", "Verify the restored chain", "Read a memory \u2014 the gist must match"];
+    proofSteps("proof-a-steps", steps);
+    el.textContent = "";
     try {
       if (!vault || !mnemonic) {
         el.innerHTML = '<span class="bad">FAIL</span> \u2014 need an open vault (create or restore one first).';
         return;
       }
-      el.textContent = "running\u2026";
+      markStep("proof-a-steps", 0, "step-running", "\u2026");
       lastBackup = vault.exportBackup();
       const before = await vault.listMemories();
       if (before.length === 0) {
+        markStep("proof-a-steps", 0, "step-fail", "\u2717 no memories to survive");
         el.innerHTML = '<span class="bad">FAIL</span> \u2014 write a memory first, so there is something to survive.';
         return;
       }
       const firstHash = before[0].hash;
       const originalGist = (await vault.readMemory(firstHash)).gist;
+      markStep("proof-a-steps", 0, "step-pass", "\u2713 backup exported");
+      markStep("proof-a-steps", 1, "step-running", "\u2026");
       await Vault.wipe({ storage: storage(), keyVault: keyVault() });
+      markStep("proof-a-steps", 1, "step-pass", "\u2713 local data wiped");
       log("Proof A: local data wiped.");
+      markStep("proof-a-steps", 2, "step-running", "\u2026");
       vault = await Vault.restore(mnemonic, { storage: storage(), keyVault: keyVault(), backup: lastBackup });
+      markStep("proof-a-steps", 2, "step-pass", "\u2713 vault restored");
+      markStep("proof-a-steps", 3, "step-running", "\u2026");
       const check = vault.verifyChain();
+      markStep("proof-a-steps", 3, check.valid ? "step-pass" : "step-fail", check.valid ? `\u2713 chain valid (${check.length} records)` : `\u2717 chain invalid at ${check.brokenAt}`);
+      markStep("proof-a-steps", 4, "step-running", "\u2026");
       const read = await vault.readMemory(firstHash);
       const pass = check.valid && read.gist === originalGist;
+      markStep("proof-a-steps", 4, pass ? "step-pass" : "step-fail", pass ? "\u2713 gist matches the original" : "\u2717 gist differs or unreadable");
       el.innerHTML = pass ? '<span class="ok">PASS</span> \u2014 vault restored from phrase + backup, chain valid, memory readable.' : '<span class="bad">FAIL</span> \u2014 restore or verification failed.';
       log(`Proof A: ${pass ? "PASS" : "FAIL"}`);
       await refreshAll();
@@ -9752,15 +11254,24 @@ zoo`.split("\n");
   });
   $("btn-proof-b").addEventListener("click", async () => {
     const el = $("proof-b-result");
+    const steps = ["Export a backup", "Open it in a fresh in-memory vault (second device)", "Verify the chain on the second device", "Compare Merkle roots"];
+    proofSteps("proof-b-steps", steps);
+    el.textContent = "";
     try {
       if (!vault || !mnemonic || !lastBackup) {
         el.innerHTML = '<span class="bad">FAIL</span> \u2014 need an open vault and an exported backup first.';
         return;
       }
-      el.textContent = "running\u2026";
+      markStep("proof-b-steps", 0, "step-pass", "\u2713 backup exported");
+      markStep("proof-b-steps", 1, "step-running", "\u2026");
       const device2 = await Vault.restore(mnemonic, { storage: new MemoryStorage(), backup: lastBackup });
+      markStep("proof-b-steps", 1, "step-pass", "\u2713 second device opened the vault");
+      markStep("proof-b-steps", 2, "step-running", "\u2026");
       const check = device2.verifyChain();
+      markStep("proof-b-steps", 2, check.valid ? "step-pass" : "step-fail", check.valid ? `\u2713 chain valid (${check.length} records)` : `\u2717 chain invalid at ${check.brokenAt}`);
+      markStep("proof-b-steps", 3, "step-running", "\u2026");
       const sameRoot = device2.merkleRoot() === vault.merkleRoot();
+      markStep("proof-b-steps", 3, sameRoot ? "step-pass" : "step-fail", sameRoot ? "\u2713 same Merkle root" : "\u2717 Merkle roots differ");
       const pass = check.valid && sameRoot;
       el.innerHTML = pass ? '<span class="ok">PASS</span> \u2014 second device opened the same vault, same Merkle root.' : '<span class="bad">FAIL</span> \u2014 chain invalid or Merkle roots differ.';
       log(`Proof B: ${pass ? "PASS" : "FAIL"} (chain valid: ${check.valid}, same root: ${sameRoot})`);
@@ -9771,6 +11282,9 @@ zoo`.split("\n");
   });
   $("btn-proof-c").addEventListener("click", async () => {
     const el = $("proof-c-result");
+    const steps = ["Pick the last memory record", "Flip one character in its ciphertext", "Verify the chain \u2014 it must fail at that record", "Restore the record"];
+    proofSteps("proof-c-steps", steps);
+    el.textContent = "";
     try {
       if (!vault) {
         el.innerHTML = '<span class="bad">FAIL</span> \u2014 need an open vault first.';
@@ -9781,12 +11295,18 @@ zoo`.split("\n");
         el.innerHTML = '<span class="bad">FAIL</span> \u2014 write a memory first.';
         return;
       }
-      el.textContent = "running\u2026";
+      markStep("proof-c-steps", 0, "step-pass", "\u2713 record picked");
+      markStep("proof-c-steps", 1, "step-running", "\u2026");
       const original = mem.content.ciphertext;
       mem.content.ciphertext = (original[0] === "a" ? "b" : "a") + original.slice(1);
+      markStep("proof-c-steps", 1, "step-pass", "\u2713 one character flipped");
+      markStep("proof-c-steps", 2, "step-running", "\u2026");
       const check = vault.verifyChain();
       const pass = !check.valid && check.brokenAt !== null;
+      markStep("proof-c-steps", 2, pass ? "step-pass" : "step-fail", pass ? `\u2713 chain invalid at record ${check.brokenAt} (${check.reason})` : "\u2717 tampering was NOT caught");
+      markStep("proof-c-steps", 3, "step-running", "\u2026");
       mem.content.ciphertext = original;
+      markStep("proof-c-steps", 3, "step-pass", "\u2713 record restored");
       el.innerHTML = pass ? `<span class="ok">PASS</span> \u2014 tampering caught: chain invalid at record ${check.brokenAt} (${check.reason}). Record restored.` : '<span class="bad">FAIL</span> \u2014 tampering was NOT caught.';
       log(`Proof C: ${pass ? "PASS" : "FAIL"} (brokenAt: ${check.brokenAt})`);
       await refreshChain();
