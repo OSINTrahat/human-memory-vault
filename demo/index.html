@@ -187,12 +187,40 @@
   @media (max-width: 520px) {
     .steps-grid { grid-template-columns: 1fr; }
   }
+  /* ---------- motion (animate-ui, vanilla re-implementation) ---------- */
+  #scroll-progress {
+    position: fixed; top: 0; left: 0; height: 2px; width: 0;
+    background: var(--accent); z-index: 60;
+  }
+  .split-word { display: inline-block; overflow: hidden; vertical-align: bottom; padding-bottom: 0.08em; margin-bottom: -0.08em; }
+  .split-word > span {
+    display: inline-block; transform: translateY(110%); opacity: 0;
+    transition: transform 0.2s ease-out, opacity 0.2s ease-out;
+    transition-delay: calc(var(--i) * 30ms);
+  }
+  .split-in .split-word > span { transform: translateY(0); opacity: 1; }
+  html.js .fade { opacity: 0; transition: opacity 250ms ease-out; }
+  html.js .fade.in { opacity: 1; }
+  .btn { position: relative; overflow: hidden; }
+  .ripple {
+    position: absolute; border-radius: 50%; pointer-events: none;
+    background: rgba(255, 255, 255, 0.4);
+    transform: translate(-50%, -50%) scale(0);
+    animation: ripple-grow 0.6s ease-out forwards;
+  }
+  .btn-ghost .ripple { background: rgba(13, 148, 136, 0.25); }
+  @keyframes ripple-grow { to { transform: translate(-50%, -50%) scale(1); opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) {
+    .split-word > span { transform: none; opacity: 1; transition: none; }
+    html.js .fade { opacity: 1; transition: none; }
+  }
   @media (prefers-reduced-motion: reduce) {
     html { scroll-behavior: auto; }
   }
 </style>
 </head>
 <body>
+<div id="scroll-progress" aria-hidden="true"></div>
 <header class="nav">
   <div class="nav-inner">
     <a class="brand" href="#top">
@@ -232,7 +260,7 @@
     </div>
     <div class="hero-stats">
       <div class="stat"><b>No login</b><span>device keypair, 12-word phrase</span></div>
-      <div class="stat"><b>50 tests passing</b><span>all offline, verified</span></div>
+      <div class="stat"><b><span data-count="50">50</span> tests passing</b><span>all offline, verified</span></div>
       <div class="stat"><b>Fully offline</b><span>zero network calls</span></div>
       <div class="stat"><b>MIT open source</b><span>code + CC0 spec</span></div>
     </div>
@@ -656,6 +684,109 @@
   window.addEventListener('resize', build);
   if (window.ResizeObserver) new ResizeObserver(build).observe(hero);
   build();
+})();
+</script>
+<script>
+/* Motion (animate-ui ideas, re-implemented in vanilla CSS/JS — no framework,
+   no dependency, fully offline): scroll progress bar, hero headline splitting
+   text, counting stat, fade-in on scroll, ripple on the hero buttons.
+   Reduced motion shows everything in its final state, instantly. */
+(function () {
+  var reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* Scroll progress — thin bar at the top, 0 -> 100% with scroll. */
+  var bar = document.getElementById('scroll-progress');
+  var ticking = false;
+  function updateBar() {
+    ticking = false;
+    var h = document.documentElement;
+    var max = h.scrollHeight - h.clientHeight;
+    bar.style.width = (max > 0 ? (h.scrollTop / max) * 100 : 0) + '%';
+  }
+  window.addEventListener('scroll', function () {
+    if (!ticking) { ticking = true; requestAnimationFrame(updateBar); }
+  }, { passive: true });
+  updateBar();
+
+  /* Splitting text — hero headline rises word by word, once. */
+  var h1 = document.querySelector('.hero h1');
+  if (h1 && !reducedMotion) {
+    var i = 0;
+    Array.prototype.slice.call(h1.childNodes).forEach(function (node) {
+      if (node.nodeType !== 3) return;
+      var frag = document.createDocumentFragment();
+      node.textContent.split(/(\s+)/).forEach(function (part) {
+        if (!part) return;
+        if (/^\s+$/.test(part)) { frag.appendChild(document.createTextNode(part)); return; }
+        var w = document.createElement('span');
+        w.className = 'split-word';
+        w.style.setProperty('--i', i++);
+        var inner = document.createElement('span');
+        inner.textContent = part;
+        w.appendChild(inner);
+        frag.appendChild(w);
+      });
+      h1.replaceChild(frag, node);
+    });
+    requestAnimationFrame(function () {
+      requestAnimationFrame(function () { h1.classList.add('split-in'); });
+    });
+  }
+
+  /* Counting number — the "50 tests" stat counts up when scrolled into view. */
+  var countEl = document.querySelector('[data-count]');
+  if (countEl) {
+    var target = parseInt(countEl.getAttribute('data-count'), 10) || 0;
+    if (!reducedMotion && 'IntersectionObserver' in window) {
+      var counted = false;
+      var obs = new IntersectionObserver(function (entries) {
+        entries.forEach(function (en) {
+          if (!en.isIntersecting || counted) return;
+          counted = true; obs.disconnect();
+          var start = performance.now(), dur = 1000;
+          var step = function (now) {
+            var p = Math.min(1, (now - start) / dur);
+            var eased = 1 - Math.pow(1 - p, 3);
+            countEl.textContent = Math.round(target * eased);
+            if (p < 1) requestAnimationFrame(step);
+          };
+          requestAnimationFrame(step);
+        });
+      });
+      obs.observe(countEl);
+    }
+  }
+
+  /* Fade — sections fade in once on scroll, ~250ms. */
+  document.documentElement.classList.add('js');
+  var fadeEls = document.querySelectorAll('section.block, #demo, footer');
+  if (!reducedMotion && 'IntersectionObserver' in window) {
+    fadeEls.forEach(function (el) { el.classList.add('fade'); });
+    var fobs = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (en.isIntersecting) { en.target.classList.add('in'); fobs.unobserve(en.target); }
+      });
+    }, { threshold: 0.05 });
+    fadeEls.forEach(function (el) { fobs.observe(el); });
+  }
+
+  /* Ripple button — a ripple grows from the click point and fades in 0.6s. */
+  if (!reducedMotion) {
+    document.querySelectorAll('.hero-ctas .btn').forEach(function (btn) {
+      btn.addEventListener('click', function (e) {
+        var rect = btn.getBoundingClientRect();
+        var d = Math.max(rect.width, rect.height) * 2.2;
+        var s = document.createElement('span');
+        s.className = 'ripple';
+        s.style.width = d + 'px';
+        s.style.height = d + 'px';
+        s.style.left = (e.clientX - rect.left) + 'px';
+        s.style.top = (e.clientY - rect.top) + 'px';
+        s.addEventListener('animationend', function () { s.remove(); });
+        btn.appendChild(s);
+      });
+    });
+  }
 })();
 </script>
 </body>
