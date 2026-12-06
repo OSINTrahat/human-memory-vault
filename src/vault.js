@@ -357,6 +357,7 @@ export class Vault {
       const hash = recordHash(rec);
       let source = null;
       let confirmed = null;
+      let gist = null;
       let entities = [];
       let predicate = null;
       let valueClass = null;
@@ -365,6 +366,7 @@ export class Vault {
       try {
         const content = await this._decryptRecord(rec);
         source = content.provenance?.source ?? null;
+        gist = content.gist ?? null;
         confirmed = content.author_role === 'human' || (await this.isConfirmed(hash));
         entities = content.entities ?? [];
         predicate = content.predicate ?? null;
@@ -382,6 +384,7 @@ export class Vault {
         sourceRevoked: source ? isSourceRevoked(revocations, source) : false,
         source,
         confirmed,
+        gist,
         entities,
         predicate,
         valueClass,

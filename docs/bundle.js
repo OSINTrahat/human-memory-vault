@@ -9845,6 +9845,7 @@ zoo`.split("\n");
         const hash = recordHash(rec);
         let source = null;
         let confirmed = null;
+        let gist = null;
         let entities = [];
         let predicate = null;
         let valueClass = null;
@@ -9853,6 +9854,7 @@ zoo`.split("\n");
         try {
           const content = await this._decryptRecord(rec);
           source = content.provenance?.source ?? null;
+          gist = content.gist ?? null;
           confirmed = content.author_role === "human" || await this.isConfirmed(hash);
           entities = content.entities ?? [];
           predicate = content.predicate ?? null;
@@ -9870,6 +9872,7 @@ zoo`.split("\n");
           sourceRevoked: source ? isSourceRevoked(revocations, source) : false,
           source,
           confirmed,
+          gist,
           entities,
           predicate,
           valueClass,
@@ -10667,6 +10670,9 @@ zoo`.split("\n");
   // src/demo.js
   var $ = (id) => document.getElementById(id);
   var short = (h) => h ? h.slice(0, 10) + "\u2026" + h.slice(-6) : "\u2014";
+  var esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+  var EMPTY_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></svg>';
+  var emptyState = (text) => `<div class="empty">${EMPTY_ICON}${esc(text)}</div>`;
   var vault = null;
   var mnemonic = null;
   var agent = null;
@@ -10678,6 +10684,9 @@ zoo`.split("\n");
 `;
     el.scrollTop = el.scrollHeight;
   }
+  $("btn-clear-log").addEventListener("click", () => {
+    $("log").textContent = "";
+  });
   function storage() {
     return new LocalStorageStorage();
   }
@@ -10689,23 +10698,30 @@ zoo`.split("\n");
       $("identity-status").innerHTML = "No vault open.";
       return;
     }
-    $("identity-status").innerHTML = `Vault open.<br>Public key: <span class="mono">${vault.publicKey}</span><br>EVM address: <span class="mono">${vault.address}</span><br>Chain records: ${vault.chain.length} &nbsp;\xB7&nbsp; Merkle root: <span class="mono">${short(vault.merkleRoot())}</span>`;
+    $("identity-status").innerHTML = `<span class="ok">\u25CF Vault open.</span><br>Public key: <span class="mono">${short(vault.publicKey)}</span><br>EVM address: <span class="mono">${short(vault.address)}</span><br>Chain records: ${vault.chain.length} &nbsp;\xB7&nbsp; Merkle root: <span class="mono">${short(vault.merkleRoot())}</span>`;
   }
   async function refreshMemories() {
     const listEl = $("memories-list");
     const selectEl = $("agent-read-select");
     if (!vault) {
-      listEl.textContent = "No vault open.";
+      listEl.innerHTML = emptyState("No vault open. Create or restore a vault first.");
       selectEl.innerHTML = "";
       return;
     }
     const list = await vault.listMemories();
+    const sampleCount = list.filter((m) => m.sample).length;
+    const statusEl = $("samples-status");
+    if (sampleCount === 0) {
+      statusEl.textContent = "No samples loaded yet.";
+    } else if (statusEl.textContent.trim() === "No samples loaded yet.") {
+      statusEl.innerHTML = `<span class="ok">${sampleCount} sample memories loaded.</span> They are labeled [sample] in the list below.`;
+    }
     if (list.length === 0) {
-      listEl.innerHTML = '<span class="muted">No memories yet.</span>';
+      listEl.innerHTML = emptyState("No memories yet. Write one above, or load the sample memories.");
       selectEl.innerHTML = "";
       return;
     }
-    let html = "<table><tr><th>hash</th><th>kind</th><th>source</th><th>confirmed</th><th>tags</th><th>status</th><th>actions</th></tr>";
+    let html = '<table class="mem-table"><tr><th>Memory</th><th>hash</th><th>source</th><th>confirmed</th><th>tags</th><th>status</th><th>actions</th></tr>';
     let options = "";
     for (const m of list) {
       const status = m.deleted ? '<span class="bad">deleted</span>' : m.sourceRevoked ? '<span class="bad">source revoked</span>' : '<span class="ok">live</span>';
@@ -10713,8 +10729,11 @@ zoo`.split("\n");
       const tags = [m.entities.join(", "), m.predicate, m.valueClass].filter(Boolean).join(" \xB7 ") || "\u2014";
       const sampleBadge = m.sample ? ' <span class="muted">[sample]</span>' : "";
       const disputedBadge = m.disputed ? ' <span class="bad">[disputed]</span>' : "";
-      html += `<tr><td class="mono">${short(m.hash)}</td><td>${m.kind}${sampleBadge}${disputedBadge}</td><td>${m.source ?? "\u2014"}</td><td>${conf}</td><td>${tags}</td><td>${status}</td><td><button data-action="gist" data-hash="${m.hash}">gist</button><button data-action="full" data-hash="${m.hash}">full</button><button data-action="delete" data-hash="${m.hash}">delete</button>` + (m.confirmed === false ? `<button data-action="confirm" data-hash="${m.hash}">confirm</button>` : "") + `</td></tr>`;
-      options += `<option value="${m.hash}">${m.kind} \u2014 ${short(m.hash)}</option>`;
+      const gistText = m.deleted ? '<span class="muted">(deleted \u2014 content unreadable)</span>' : esc(m.gist ?? "\u2014");
+      const gistCell = `${gistText}<br><span class="muted">${m.kind}${sampleBadge}${disputedBadge}</span>`;
+      html += `<tr><td class="mem-gist-cell" data-label="Memory">${gistCell}</td><td class="mono" data-label="hash">${short(m.hash)}</td><td data-label="source">${m.source ?? "\u2014"}</td><td data-label="confirmed">${conf}</td><td data-label="tags">${tags}</td><td data-label="status">${status}</td><td class="mem-actions-cell" data-label="actions"><button class="btn-sm btn-secondary" data-action="gist" data-hash="${m.hash}">gist</button><button class="btn-sm btn-secondary" data-action="full" data-hash="${m.hash}">full</button><button class="btn-sm btn-danger" data-action="delete" data-hash="${m.hash}">delete</button>` + (m.confirmed === false ? `<button class="btn-sm" data-action="confirm" data-hash="${m.hash}">confirm</button>` : "") + `</td></tr>`;
+      const optLabel = m.deleted ? "(deleted)" : m.gist ? m.gist.slice(0, 48) : m.kind;
+      options += `<option value="${m.hash}">${esc(optLabel)} \u2014 ${m.kind}</option>`;
     }
     html += "</table>";
     listEl.innerHTML = html;
@@ -10728,7 +10747,7 @@ zoo`.split("\n");
     }
     const grants = vault.chain.filter((r) => r.kind === "grant");
     if (grants.length === 0) {
-      el.innerHTML = '<span class="muted">No grants yet.</span>';
+      el.innerHTML = emptyState("No grants yet. Generate a demo agent and grant it a scope above.");
       return;
     }
     const revocations = vault.chain.filter((r) => r.kind === "revocation");
@@ -10742,7 +10761,7 @@ zoo`.split("\n");
       const expired = !c.encrypted && c.expires_at <= Date.now();
       const revoked = revokedHashes.has(hash);
       const status = revoked ? '<span class="bad">revoked</span>' : expired ? '<span class="bad">expired</span>' : '<span class="ok">active</span>';
-      html += `<tr><td class="mono">${short(hash)}</td><td class="mono">${agentShort}</td><td>${scopes}</td><td>${c.encrypted ? "\u2014" : new Date(c.expires_at).toLocaleString()}</td><td>${status}</td><td>${revoked ? "" : `<button data-action="revoke-grant" data-hash="${hash}">revoke</button>`}</td></tr>`;
+      html += `<tr><td class="mono">${short(hash)}</td><td class="mono">${agentShort}</td><td>${scopes}</td><td>${c.encrypted ? "\u2014" : new Date(c.expires_at).toLocaleString()}</td><td>${status}</td><td>${revoked ? "" : `<button class="btn-sm btn-danger" data-action="revoke-grant" data-hash="${hash}">revoke</button>`}</td></tr>`;
     }
     html += "</table>";
     el.innerHTML = html;
@@ -10811,8 +10830,10 @@ zoo`.split("\n");
     const file = e.target.files[0];
     if (!file) {
       pendingBackupFile = null;
+      $("backup-file-name").textContent = "No file chosen.";
       return;
     }
+    $("backup-file-name").textContent = file.name;
     const reader = new FileReader();
     reader.onload = () => {
       try {
@@ -10986,7 +11007,7 @@ zoo`.split("\n");
       });
       lastSearchResults = results;
       if (results.length === 0) {
-        el.innerHTML = '<span class="muted">No results. Scope is a hard gate: a record outside the chosen scopes never appears.</span>';
+        el.innerHTML = emptyState("No results. Scope is a hard gate: a record outside the chosen scopes never appears.");
         return;
       }
       let html = "<table><tr><th>#</th><th>kind</th><th>gist</th><th>score</th><th>how the score breaks down</th></tr>";
@@ -11046,14 +11067,14 @@ zoo`.split("\n");
       html += `<p class="muted">Last run ${lastRun.run_id}: scanned ${lastRun.episodes_scanned} episodes, created ${lastRun.facts_created} fact(s), promoted ${lastRun.facts_promoted}, invalidated ${lastRun.facts_invalidated}, demoted ${lastRun.facts_demoted}, contradictions ${lastRun.contradictions_found}, candidates noted ${lastRun.candidates_noted}.</p>`;
     }
     if (facts.length === 0) {
-      html += '<span class="muted">No facts yet. Write or load repeated episodes, then run consolidation.</span>';
+      html += emptyState("No facts yet. Write or load repeated episodes, then run consolidation.");
       el.innerHTML = html;
       return;
     }
     html += "<table><tr><th>statement</th><th>confidence</th><th>support</th><th>sources</th><th>strength</th><th>status</th><th></th></tr>";
     for (const f2 of facts) {
       const status = f2.invalidAt ? `<span class="bad">invalidated ${new Date(f2.invalidAt).toLocaleDateString()}</span>` : f2.confidence === "candidate" ? '<span class="muted">candidate (not a fact yet)</span>' : f2.dormant ? '<span class="warn-text">live, dormant</span>' : '<span class="ok">live</span>';
-      html += `<tr><td>${f2.statement}</td><td>${f2.confidence}${f2.humanConfirmed ? " (confirmed)" : ""}</td><td>${f2.supportCount} episode(s)<br><span class="muted">${f2.supportEpisodes.map(short).join(", ")}</span></td><td>${f2.sources.join(", ")}</td><td>${f2.strength}</td><td>${status}</td><td>${!f2.invalidAt && f2.confidence !== "candidate" && !f2.humanConfirmed ? `<button data-action="confirm-fact" data-hash="${f2.hash}">confirm</button>` : ""}${f2.invalidAt && f2.invalidatedBy ? `<button data-action="dispute-episode" data-hash="${f2.invalidatedBy}">dispute the contradicting episode</button>` : ""}</td></tr>`;
+      html += `<tr><td>${f2.statement}</td><td>${f2.confidence}${f2.humanConfirmed ? " (confirmed)" : ""}</td><td>${f2.supportCount} episode(s)<br><span class="muted">${f2.supportEpisodes.map(short).join(", ")}</span></td><td>${f2.sources.join(", ")}</td><td>${f2.strength}</td><td>${status}</td><td>${!f2.invalidAt && f2.confidence !== "candidate" && !f2.humanConfirmed ? `<button class="btn-sm" data-action="confirm-fact" data-hash="${f2.hash}">confirm</button>` : ""}${f2.invalidAt && f2.invalidatedBy ? `<button class="btn-sm btn-secondary" data-action="dispute-episode" data-hash="${f2.invalidatedBy}">dispute the contradicting episode</button>` : ""}</td></tr>`;
     }
     html += "</table>";
     html += '<p class="muted">Support episodes are the fact\u2019s proof \u2014 click a memory\u2019s hash in section 4 to read it. Strength is power-law decay for ranking only: a dormant fact sinks, it is never auto-deleted. Shredding a source episode demotes the fact it supported.</p>';
@@ -11104,7 +11125,7 @@ zoo`.split("\n");
     }
     const rows = await vault.listRenderings();
     if (rows.length === 0) {
-      el.innerHTML = '<span class="muted">No agent reads recorded yet. Read a memory as the agent with \u201CRecord this read\u201D checked (section 5).</span>';
+      el.innerHTML = emptyState("No agent reads recorded yet. Read a memory as the agent with \u201CRecord this read\u201D checked (section 5).");
       return;
     }
     let html = "<table><tr><th>reader</th><th>memory</th><th>context</th><th>time</th><th>rendering</th><th>deviation</th><th>grant valid at read time</th></tr>";
@@ -11126,18 +11147,19 @@ zoo`.split("\n");
     const { bundle, verification } = vault.exportVerified();
     download("vault-verified-export.json", JSON.stringify(bundle, null, 2));
     const check = Vault.verifyExport(bundle);
-    $("verified-export-result").innerHTML = `<span class="ok">Verified bundle exported (${bundle.chain.length} records).</span><br>Summary: chain valid ${verification.chainValid}, Merkle root <span class="mono">${short(verification.merkleRoot)}</span>, ${verification.signatureCheck.passed}/${verification.signatureCheck.checked} signatures pass.<br>` + check.checks.map((c) => `${c.pass ? '<span class="ok">PASS</span>' : '<span class="bad">FAIL</span>'} ${c.name}: ${c.detail}`).join("<br>") + '<br><span class="muted">Anyone with this file can run the same checks without your key.</span>';
+    $("verified-export-result").innerHTML = `<span class="ok">Verified bundle exported (${bundle.chain.length} records).</span><br>Summary: chain valid ${verification.chainValid}, Merkle root <span class="mono">${short(verification.merkleRoot)}</span>, ${verification.signatureCheck.passed}/${verification.signatureCheck.checked} signatures pass.<br>` + check.checks.map((c) => `${c.pass ? '<span class="ok pill">\u2713 PASS</span>' : '<span class="bad pill">\u2717 FAIL</span>'} ${c.name}: ${c.detail}`).join("<br>") + '<br><span class="muted">Anyone with this file can run the same checks without your key.</span>';
     log(`Verified bundle exported. Checks: ${check.checks.filter((c) => c.pass).length}/${check.checks.length} pass.`);
   });
   $("verify-bundle-file").addEventListener("change", (e) => {
     const file = e.target.files[0];
     if (!file) return;
+    $("verify-bundle-file-name").textContent = file.name;
     const reader = new FileReader();
     reader.onload = () => {
       try {
         const bundle = JSON.parse(reader.result);
         const check = Vault.verifyExport(bundle);
-        $("verify-bundle-result").innerHTML = (check.valid ? '<span class="ok">Bundle VERIFIED.</span><br>' : '<span class="bad">Bundle FAILED verification.</span><br>') + check.checks.map((c) => `${c.pass ? '<span class="ok">PASS</span>' : '<span class="bad">FAIL</span>'} ${c.name}: ${c.detail}`).join("<br>");
+        $("verify-bundle-result").innerHTML = (check.valid ? '<span class="ok">Bundle VERIFIED.</span><br>' : '<span class="bad">Bundle FAILED verification.</span><br>') + check.checks.map((c) => `${c.pass ? '<span class="ok pill">\u2713 PASS</span>' : '<span class="bad pill">\u2717 FAIL</span>'} ${c.name}: ${c.detail}`).join("<br>");
         log(`Bundle ${file.name} verified: ${check.valid ? "PASS" : "FAIL"}.`);
       } catch {
         $("verify-bundle-result").innerHTML = '<span class="bad">That file is not a valid bundle (not JSON).</span>';
@@ -11215,7 +11237,7 @@ zoo`.split("\n");
     el.textContent = "";
     try {
       if (!vault || !mnemonic) {
-        el.innerHTML = '<span class="bad">FAIL</span> \u2014 need an open vault (create or restore one first).';
+        el.innerHTML = '<span class="bad pill">\u2717 FAIL</span> \u2014 need an open vault (create or restore one first).';
         return;
       }
       markStep("proof-a-steps", 0, "step-running", "\u2026");
@@ -11223,7 +11245,7 @@ zoo`.split("\n");
       const before = await vault.listMemories();
       if (before.length === 0) {
         markStep("proof-a-steps", 0, "step-fail", "\u2717 no memories to survive");
-        el.innerHTML = '<span class="bad">FAIL</span> \u2014 write a memory first, so there is something to survive.';
+        el.innerHTML = '<span class="bad pill">\u2717 FAIL</span> \u2014 write a memory first, so there is something to survive.';
         return;
       }
       const firstHash = before[0].hash;
@@ -11243,11 +11265,11 @@ zoo`.split("\n");
       const read = await vault.readMemory(firstHash);
       const pass = check.valid && read.gist === originalGist;
       markStep("proof-a-steps", 4, pass ? "step-pass" : "step-fail", pass ? "\u2713 gist matches the original" : "\u2717 gist differs or unreadable");
-      el.innerHTML = pass ? '<span class="ok">PASS</span> \u2014 vault restored from phrase + backup, chain valid, memory readable.' : '<span class="bad">FAIL</span> \u2014 restore or verification failed.';
+      el.innerHTML = pass ? '<span class="ok pill">\u2713 PASS</span> \u2014 vault restored from phrase + backup, chain valid, memory readable.' : '<span class="bad pill">\u2717 FAIL</span> \u2014 restore or verification failed.';
       log(`Proof A: ${pass ? "PASS" : "FAIL"}`);
       await refreshAll();
     } catch (e) {
-      el.innerHTML = '<span class="bad">FAIL</span> \u2014 ' + e.message;
+      el.innerHTML = '<span class="bad pill">\u2717 FAIL</span> \u2014 ' + e.message;
       log("Proof A failed: " + e.message);
       await refreshAll();
     }
@@ -11259,7 +11281,7 @@ zoo`.split("\n");
     el.textContent = "";
     try {
       if (!vault || !mnemonic || !lastBackup) {
-        el.innerHTML = '<span class="bad">FAIL</span> \u2014 need an open vault and an exported backup first.';
+        el.innerHTML = '<span class="bad pill">\u2717 FAIL</span> \u2014 need an open vault and an exported backup first.';
         return;
       }
       markStep("proof-b-steps", 0, "step-pass", "\u2713 backup exported");
@@ -11273,10 +11295,10 @@ zoo`.split("\n");
       const sameRoot = device2.merkleRoot() === vault.merkleRoot();
       markStep("proof-b-steps", 3, sameRoot ? "step-pass" : "step-fail", sameRoot ? "\u2713 same Merkle root" : "\u2717 Merkle roots differ");
       const pass = check.valid && sameRoot;
-      el.innerHTML = pass ? '<span class="ok">PASS</span> \u2014 second device opened the same vault, same Merkle root.' : '<span class="bad">FAIL</span> \u2014 chain invalid or Merkle roots differ.';
+      el.innerHTML = pass ? '<span class="ok pill">\u2713 PASS</span> \u2014 second device opened the same vault, same Merkle root.' : '<span class="bad pill">\u2717 FAIL</span> \u2014 chain invalid or Merkle roots differ.';
       log(`Proof B: ${pass ? "PASS" : "FAIL"} (chain valid: ${check.valid}, same root: ${sameRoot})`);
     } catch (e) {
-      el.innerHTML = '<span class="bad">FAIL</span> \u2014 ' + e.message;
+      el.innerHTML = '<span class="bad pill">\u2717 FAIL</span> \u2014 ' + e.message;
       log("Proof B failed: " + e.message);
     }
   });
@@ -11287,12 +11309,12 @@ zoo`.split("\n");
     el.textContent = "";
     try {
       if (!vault) {
-        el.innerHTML = '<span class="bad">FAIL</span> \u2014 need an open vault first.';
+        el.innerHTML = '<span class="bad pill">\u2717 FAIL</span> \u2014 need an open vault first.';
         return;
       }
       const mem = [...vault.chain].reverse().find((r) => ["episodic", "semantic", "procedural"].includes(r.kind));
       if (!mem) {
-        el.innerHTML = '<span class="bad">FAIL</span> \u2014 write a memory first.';
+        el.innerHTML = '<span class="bad pill">\u2717 FAIL</span> \u2014 write a memory first.';
         return;
       }
       markStep("proof-c-steps", 0, "step-pass", "\u2713 record picked");
@@ -11307,11 +11329,11 @@ zoo`.split("\n");
       markStep("proof-c-steps", 3, "step-running", "\u2026");
       mem.content.ciphertext = original;
       markStep("proof-c-steps", 3, "step-pass", "\u2713 record restored");
-      el.innerHTML = pass ? `<span class="ok">PASS</span> \u2014 tampering caught: chain invalid at record ${check.brokenAt} (${check.reason}). Record restored.` : '<span class="bad">FAIL</span> \u2014 tampering was NOT caught.';
+      el.innerHTML = pass ? `<span class="ok pill">\u2713 PASS</span> \u2014 tampering caught: chain invalid at record ${check.brokenAt} (${check.reason}). Record restored.` : '<span class="bad pill">\u2717 FAIL</span> \u2014 tampering was NOT caught.';
       log(`Proof C: ${pass ? "PASS" : "FAIL"} (brokenAt: ${check.brokenAt})`);
       await refreshChain();
     } catch (e) {
-      el.innerHTML = '<span class="bad">FAIL</span> \u2014 ' + e.message;
+      el.innerHTML = '<span class="bad pill">\u2717 FAIL</span> \u2014 ' + e.message;
       log("Proof C failed: " + e.message);
     }
   });

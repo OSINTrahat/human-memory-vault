@@ -180,14 +180,83 @@
     .hero-stats { grid-template-columns: repeat(2, 1fr); }
     .nav-links a:not(.cta) { display: none; }
     .nav-inner { padding: 10px 16px; gap: 10px; }
-    section.block { padding: 48px 0; }
+    section.block { padding: 36px 0; }
     .demo-card { padding: 18px 16px; }
     .demo-card button { display: block; width: 100%; margin: 6px 0; }
     .demo-card button + button { margin-top: 6px; }
+    .demo-card button.btn-sm { display: inline-block; width: auto; margin: 2px 2px 2px 0; }
+    /* Tables become stacked cards: each row is a card, each cell a labeled line. */
+    .mem-table, .mem-table thead, .mem-table tbody, .mem-table th, .mem-table tr, .mem-table td { display: block; }
+    .mem-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+    .mem-table { border: none; min-width: 0; }
+    .mem-table tr { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; margin-bottom: 10px; }
+    .mem-table td { border: none; padding: 3px 0; font-size: 0.92em; }
+    .mem-table td::before { content: attr(data-label); display: block; font-size: 0.78em; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+    .mem-table td.mem-gist-cell::before { display: none; }
+    .mem-table td.mem-gist-cell { font-size: 1em; font-weight: 600; }
+    .mem-table td.mem-actions-cell { padding-top: 8px; }
+    #memories-list.table-scroll { overflow-x: visible; }
   }
   @media (max-width: 520px) {
     .steps-grid { grid-template-columns: 1fr; }
   }
+  /* ---------- product UI: icons, buttons, tables, empty states ---------- */
+  .feature-icon {
+    width: 44px; height: 44px; border-radius: 12px;
+    background: rgba(13, 148, 136, 0.1); color: var(--accent-dark);
+    display: flex; align-items: center; justify-content: center;
+    margin-bottom: 14px; transition: transform 0.2s ease-out, background 0.2s ease-out;
+  }
+  .feature-icon svg { width: 22px; height: 22px; }
+  .feature-icon .shackle { transform-box: fill-box; transform-origin: 85% 90%; transition: transform 0.25s ease-out; }
+  .feature-card { transition: transform 0.2s ease-out, box-shadow 0.2s ease-out, border-color 0.2s ease-out; }
+  .feature-card:hover { transform: translateY(-2px); border-color: #cbd5e1; box-shadow: 0 6px 20px rgba(15, 23, 42, 0.07); }
+  .feature-card:hover .feature-icon { transform: translateY(-2px); background: rgba(13, 148, 136, 0.16); }
+  .feature-card:hover .shackle { transform: rotate(-22deg); }
+  .step-card { transition: transform 0.2s ease-out, box-shadow 0.2s ease-out, border-color 0.2s ease-out; }
+  .step-card:hover { transform: translateY(-2px); border-color: #cbd5e1; box-shadow: 0 6px 20px rgba(15, 23, 42, 0.07); }
+
+  /* Button hierarchy: primary teal, secondary ghost, destructive red. */
+  button.btn-secondary { background: #fff; color: var(--ink); border-color: var(--line); }
+  button.btn-secondary:hover { background: #fff; border-color: var(--ink); }
+  button.btn-danger { background: var(--red); border-color: var(--red); color: #fff; }
+  button.btn-danger:hover { background: #991b1b; border-color: #991b1b; }
+  button.btn-sm { padding: 6px 10px; font-size: 0.85em; margin: 2px 2px 2px 0; }
+  .demo-sub { color: var(--muted); font-size: 0.95em; margin: 0 0 14px; }
+
+  /* Styled file picker: the native control is hidden, a button-like label replaces it. */
+  .file-input { position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; }
+  .file-btn {
+    display: inline-block; margin: 4px 4px 4px 0; padding: 11px 18px; cursor: pointer;
+    background: #fff; color: var(--ink); border: 1px solid var(--line);
+    border-radius: 9px; font-weight: 600; font-size: 0.95em;
+  }
+  .file-btn:hover { border-color: var(--ink); }
+  .file-name { color: var(--muted); font-size: 0.88em; margin-left: 6px; }
+
+  /* Empty states: small icon + one short line, centered. */
+  .empty {
+    display: flex; flex-direction: column; align-items: center; gap: 8px;
+    padding: 28px 16px; text-align: center; color: var(--muted); font-size: 0.95em;
+  }
+  .empty svg { width: 28px; height: 28px; color: #94a3b8; }
+
+  /* Result pills for proofs and checks. */
+  .pill { display: inline-block; padding: 2px 10px; border-radius: 999px; font-weight: 700; font-size: 0.85em; }
+  .pill.ok { background: #dcfce7; }
+  .pill.bad { background: #fee2e2; }
+
+  /* Proof cards. */
+  .proof-card { border: 1px solid var(--line); border-radius: 10px; padding: 16px; margin: 10px 0; }
+  .proof-card h4 { margin: 0 0 4px; font-size: 1em; }
+  .proof-card p { margin: 0 0 10px; color: var(--muted); font-size: 0.93em; }
+
+  /* Log: compact, subtle console. */
+  #log { height: 140px; font-size: 0.8em; }
+  .log-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+  .log-head h3 { margin: 0; }
+  .log-head button { margin: 0; }
+
   /* ---------- motion (animate-ui, vanilla re-implementation) ---------- */
   #scroll-progress {
     position: fixed; top: 0; left: 0; height: 2px; width: 0;
@@ -315,31 +384,37 @@
     This vault proves what was remembered, who read it, and what was forgotten.</p>
     <div class="features-grid">
       <div class="feature-card">
+        <div class="feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><g class="shackle"><path d="M7 11V7a5 5 0 0 1 10 0v4"/></g></svg></div>
         <h3>No login, ever</h3>
         <p>Your identity is a secp256k1 keypair on your device, recovered by a 12-word
         phrase. No account, no signup, no email, no password.</p>
       </div>
       <div class="feature-card">
+        <div class="feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg></div>
         <h3>Signed hash chain</h3>
         <p>Every record is signed and carries the previous record&rsquo;s hash. Tamper with
         one record and verification fails at exactly that record.</p>
       </div>
       <div class="feature-card">
+        <div class="feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg></div>
         <h3>Grants, default deny</h3>
         <p>Agents read only what you grant, per memory or per scope, with an expiry.
         Revocation is a signed record — and it cascades to whole sources.</p>
       </div>
       <div class="feature-card">
+        <div class="feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" x2="10" y1="11" y2="17"/><line x1="14" x2="14" y1="11" y2="17"/></svg></div>
         <h3>Real deletion</h3>
         <p>Crypto-shredding: deleting a memory deletes its key. The content is
         unreadable forever, and a key-deletion receipt proves it.</p>
       </div>
       <div class="feature-card">
+        <div class="feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></div>
         <h3>Memory that consolidates</h3>
         <p>Repeated episodes become semantic facts, with links back to the episodes
         that prove them. Contradictions invalidate the old fact, with a date.</p>
       </div>
       <div class="feature-card">
+        <div class="feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="2" width="8" height="4" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="m9 14 2 2 4-4"/></svg></div>
         <h3>Audit + verified export</h3>
         <p>Every agent read can be recorded and audited. A signed export bundle lets
         anyone verify your vault without your key.</p>
@@ -363,15 +438,17 @@
 
     <div class="demo-card">
       <h3><span class="n">1</span>Your vault</h3>
+      <p class="demo-sub">Your identity lives on this device. Create a vault, or restore one from your phrase.</p>
       <div id="identity-status" class="card">No vault open.</div>
       <button id="btn-create">Create a new vault</button>
-      <button id="btn-export">Export backup (JSON)</button>
-      <button id="btn-wipe">Wipe local data (simulate browser-data clear)</button>
+      <button id="btn-export" class="btn-secondary">Export backup (JSON)</button>
+      <button id="btn-wipe" class="btn-danger">Wipe local data</button>
       <div id="phrase-box"></div>
       <label>Restore from backup phrase (12 words)</label>
       <textarea id="restore-phrase" rows="2" placeholder="word word word …"></textarea>
       <label>Backup file (optional — the vault-backup.json you exported)</label>
-      <input id="backup-file" type="file" accept=".json,application/json">
+      <label class="file-btn" for="backup-file">Choose backup file…</label><span id="backup-file-name" class="file-name">No file chosen.</span>
+      <input id="backup-file" class="file-input" type="file" accept=".json,application/json">
       <button id="btn-restore">Restore vault</button>
     </div>
 
@@ -428,7 +505,8 @@
 
     <div class="demo-card">
       <h3><span class="n">4</span>Your memories</h3>
-      <div id="memories-list" class="muted">No memories yet.</div>
+      <p class="demo-sub">Every memory you write, with its gist — the first thing an agent ever sees.</p>
+      <div id="memories-list" class="table-scroll"><div class="empty"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></svg>No memories yet.</div></div>
     </div>
 
     <div class="demo-card">
@@ -436,7 +514,7 @@
       <p class="muted">Default deny: without a grant, no agent can read anything.
       A grant is a signed record on your chain, with an expiry. Revoking it
       adds a signed revocation record.</p>
-      <button id="btn-gen-agent">Generate a demo agent keypair</button>
+      <button id="btn-gen-agent" class="btn-secondary">Generate a demo agent keypair</button>
       <div id="agent-pubkey" class="mono card">No agent yet.</div>
       <label>Scope to grant</label>
       <input id="grant-scope" value="preferences">
@@ -451,19 +529,16 @@
       <div id="grants-list"></div>
       <label>Read as the agent</label>
       <select id="agent-read-select"></select>
-      <button id="btn-agent-gist">Read gist as agent</button>
-      <button id="btn-agent-full">Read full as agent</button>
+      <button id="btn-agent-gist" class="btn-secondary">Read gist as agent</button>
+      <button id="btn-agent-full" class="btn-secondary">Read full as agent</button>
       <label><input id="agent-record-rendering" type="checkbox" checked> Record this read as a signed rendering on the chain</label>
       <div id="agent-result" class="card muted">Agent read results appear here, with the measured deviation of the rendering.</div>
     </div>
 
     <div class="demo-card">
       <h3><span class="n">6</span>Associative search</h3>
-      <p class="muted">Metadata-associative search, offline. Score = keyword (BM25-lite,
-      gist ×2) + scope (hard gate) + entity + time + kind + trust + usage
-      strength. No embeddings — the research verdict is metadata search first.
-      Scope is a hard gate: a record outside the chosen scopes never appears,
-      not even with score 0.</p>
+      <p class="demo-sub">Search your memories by words, scope, and meaning — offline. Scope is a hard
+      gate: a record outside the chosen scopes never appears.</p>
       <label>Query</label>
       <input id="search-query" placeholder="e.g. local storage preference">
       <label>Scopes to search (comma-separated, blank = all)</label>
@@ -476,22 +551,17 @@
         <option value="how">how I do it (procedural first)</option>
       </select>
       <button id="btn-search">Search</button>
-      <button id="btn-agent-render-search">Render top results as the agent</button>
+      <button id="btn-agent-render-search" class="btn-secondary">Render top results as the agent</button>
       <div id="search-results" class="card muted">Search results appear here, ranked with their scores.</div>
       <div id="search-render-result" class="card muted">The agent’s rendering of the search results appears here, with its deviation.</div>
     </div>
 
     <div class="demo-card">
       <h3><span class="n">7</span>Consolidation — episodes become facts</h3>
-      <p class="muted">Runs the consolidation job (the brain’s “sleep-time compute”):
-      repeated episodes with the same entity + predicate + value class are
-      clustered (similarity ≥ 0.60). 3 episodes from ≥2 sources → a provisional
-      fact; 5 from ≥3 sources spanning ≥7 days → established; 10+ or your
-      confirmation → strong. A new episode that contradicts a fact does not
-      overwrite it — the old fact is invalidated with a date and a new
-      provisional fact opens. Decay is ranking-only: strength fades by a
-      power law, nothing is ever auto-deleted. Every run writes a signed run
-      record to the chain.</p>
+      <p class="demo-sub">Repeated episodes become facts. 3 episodes from 2+ sources make a provisional
+      fact; 5 from 3+ sources over 7+ days make it established. A contradiction
+      invalidates the old fact instead of overwriting it — and nothing is ever
+      auto-deleted.</p>
       <button id="btn-consolidate">Run consolidation</button>
       <div id="consolidation-result" class="card muted">Consolidation results appear here.</div>
       <div id="facts-list" class="card muted">No facts yet.</div>
@@ -502,7 +572,7 @@
       <p class="muted">Every recorded agent read, straight from the chain’s rendering
       records: reader, memory, context, time, rendering hash, deviation
       score and band, and whether the grant was valid at read time.</p>
-      <button id="btn-refresh-audit">Refresh audit view</button>
+      <button id="btn-refresh-audit" class="btn-secondary">Refresh audit view</button>
       <div id="audit-list" class="card muted">No agent reads recorded yet.</div>
     </div>
 
@@ -515,16 +585,18 @@
       <button id="btn-export-verified">Export verified bundle (JSON)</button>
       <div id="verified-export-result" class="card muted">Export checks appear here.</div>
       <label>Verify a bundle file (no key needed — anyone can check it)</label>
-      <input id="verify-bundle-file" type="file" accept=".json,application/json">
+      <label class="file-btn" for="verify-bundle-file">Choose bundle file…</label><span id="verify-bundle-file-name" class="file-name">No file chosen.</span>
+      <input id="verify-bundle-file" class="file-input" type="file" accept=".json,application/json">
       <div id="verify-bundle-result" class="card muted">Bundle verification results appear here.</div>
     </div>
 
     <div class="demo-card">
       <h3><span class="n">10</span>Chain, verification, anchoring</h3>
+      <p class="demo-sub">Check the chain, try to break it, and repair it — the Merkle root below is the vault&rsquo;s fingerprint.</p>
       <button id="btn-verify">Verify chain</button>
-      <button id="btn-anchor">Anchor Merkle root on-chain (stub)</button>
-      <button id="btn-tamper">Tamper with the last record</button>
-      <button id="btn-repair">Repair from last exported backup</button>
+      <button id="btn-anchor" class="btn-secondary">Anchor Merkle root on-chain (stub)</button>
+      <button id="btn-tamper" class="btn-danger">Tamper with the last record</button>
+      <button id="btn-repair" class="btn-secondary">Repair from last exported backup</button>
       <div id="verify-result" class="card muted">Chain status will appear here.</div>
       <div class="card">Merkle root: <span id="merkle-root" class="mono">—</span></div>
       <div id="anchor-result" class="card muted">Anchor result will appear here.</div>
@@ -532,28 +604,29 @@
 
     <div class="demo-card">
       <h3><span class="n">11</span>The three proofs (from the concept, Phase 1)</h3>
-      <div class="card">
-        <strong>Proof A — the vault survives a browser-data clear.</strong><br>
-        Exports a backup, wipes local data, restores from the phrase + backup, verifies the chain, reads a memory.
-        <br><button id="btn-proof-a">Run proof A</button> <span id="proof-a-result"></span>
+      <p class="demo-sub">Three claims, three runs. Each one either passes or fails — no hand-waving.</p>
+      <div class="proof-card">
+        <h4>Proof A — the vault survives a browser-data clear</h4>
+        <p>Exports a backup, wipes local data, restores from the phrase + backup, verifies the chain, reads a memory.</p>
+        <button id="btn-proof-a">Run proof A</button> <span id="proof-a-result"></span>
         <ol class="steps" id="proof-a-steps"></ol>
       </div>
-      <div class="card">
-        <strong>Proof B — the same vault on a second device.</strong><br>
-        Opens the exported backup in a fresh in-memory vault (different storage, same phrase), verifies the chain and compares Merkle roots.
-        <br><button id="btn-proof-b">Run proof B</button> <span id="proof-b-result"></span>
+      <div class="proof-card">
+        <h4>Proof B — the same vault on a second device</h4>
+        <p>Opens the exported backup in a fresh in-memory vault (different storage, same phrase), verifies the chain and compares Merkle roots.</p>
+        <button id="btn-proof-b">Run proof B</button> <span id="proof-b-result"></span>
         <ol class="steps" id="proof-b-steps"></ol>
       </div>
-      <div class="card">
-        <strong>Proof C — tampering is caught.</strong><br>
-        Flips one character in the last record's ciphertext and verifies the chain — verification must fail at that record.
-        <br><button id="btn-proof-c">Run proof C</button> <span id="proof-c-result"></span>
+      <div class="proof-card">
+        <h4>Proof C — tampering is caught</h4>
+        <p>Flips one character in the last record&rsquo;s ciphertext and verifies the chain — verification must fail at that record.</p>
+        <button id="btn-proof-c">Run proof C</button> <span id="proof-c-result"></span>
         <ol class="steps" id="proof-c-steps"></ol>
       </div>
     </div>
 
     <div class="demo-card">
-      <h3>Log</h3>
+      <div class="log-head"><h3>Log</h3><button id="btn-clear-log" class="btn-secondary btn-sm">Clear log</button></div>
       <div id="log"></div>
     </div>
 
@@ -599,7 +672,7 @@
    movement. */
 (function () {
   var canvas = document.getElementById('hex-bg');
-  if (!hero || !canvas || !canvas.getContext) return;
+  if (!canvas || !canvas.getContext) return;
   var ctx = canvas.getContext('2d');
   var canHover = window.matchMedia('(hover: hover)').matches;
 
