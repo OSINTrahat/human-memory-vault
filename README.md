@@ -75,23 +75,20 @@ flowchart LR
 ```mermaid
 flowchart LR
     E["Episode<br/>written & signed<br/>✅ implemented"]
-    C["Consolidation<br/>episodes → semantic fact<br/>⏳ Phase 2 — not built"]
-    S["Semantic fact<br/>confidence + source links<br/>⏳ Phase 2 — derived facts;<br/>manual semantic records ✅"]
+    C["Consolidation<br/>episodes → semantic fact<br/>✅ implemented"]
+    S["Semantic fact<br/>confidence + source links<br/>✅ implemented"]
     R["Grant / read<br/>signed rendering recorded<br/>✅ implemented"]
     V["Revoke / delete<br/>crypto-shredding<br/>✅ implemented"]
 
     E --> C --> S --> R --> V
 ```
 
-What "Phase 2" means here: the record kinds (`episodic`, `semantic`,
-`procedural`) all exist and a semantic fact can be written by hand, but
-nothing in this repo *derives* a semantic fact from episodes. The
-consolidation design (similarity clustering, confidence thresholds,
-bi-temporal invalidation, power-law decay) and the deviation-measured
-re-rendering engine are specified in the research notes and the concept
-doc — they are being built in parallel, not in this repo yet. Reads
-today return gist/detail as stored; the rendering record notes which
-elements were used, but no deviation from the source is measured.
+Phase 2 is implemented in this repo: consolidation derives semantic facts
+from episodes (similarity clustering, confidence thresholds, bi-temporal
+invalidation, power-law decay), and every agent read is recorded as a
+signed rendering with a measured deviation from the stored elements.
+Associative search, the audit view, and verified export are implemented
+too — see "What works" below.
 
 ## Flows
 
@@ -200,9 +197,26 @@ or the demo UI.
   JSON; restore on a wiped browser or a second device from the 12-word
   phrase + the backup file. A backup for another vault is refused, and
   a tampered backup is caught on import.
-- **Signed renderings.** An agent read can be recorded as a signed
-  rendering on the chain — which memory, which elements, who read it,
-  in what context. The audit trail.
+- **Signed renderings with measured deviation.** An agent read is recorded
+  as a signed rendering on the chain — which memory, which elements, who
+  read it, in what context — with a deviation score and band measured
+  against the stored elements. The audit trail.
+- **Consolidation.** Repeated episodes with the same entity + predicate +
+  value class cluster into semantic facts, with provenance links back to
+  the source episodes. Confidence thresholds (provisional / established /
+  strong), Graphiti-style invalidation on contradiction, ranking-only
+  power-law decay — nothing is ever auto-deleted.
+- **Associative search.** Offline metadata search (BM25-lite, gist ×2,
+  scope as a hard gate, entity + time + kind + trust + usage strength),
+  top results with scores. No embeddings — the research verdict is
+  metadata search first.
+- **Audit view and verified export.** Every agent read listed with reader,
+  context, rendering hash, deviation, and whether the grant was valid at
+  read time. A signed export bundle lets anyone verify the vault without
+  the owner's key.
+- **Sample memories.** One click loads 12 labeled sample memories so a
+  visitor can try consolidation, search, grants, and the three proofs
+  without writing anything.
 
 ## What is NOT built (stubs and limits — read this before trusting it)
 
@@ -217,12 +231,6 @@ or the demo UI.
   who copies the browser's localStorage copies the demo key.
 - **No key rotation yet.** The concept requires a rotation spec (Nostr
   has none); this repo does not implement rotation or social recovery.
-- **No consolidation or re-rendering engine.** The concept's Phase 2
-  (semantic facts consolidated from episodes, deviation-measured
-  re-rendered reads) is not implemented. Reads return gist/detail as
-  stored; the rendering record notes which elements were used.
-- **No search.** Retrieval is by record hash or by listing the chain.
-  There is no keyword, semantic, or associative search index.
 - **Scopes are owner-assigned labels** (e.g. `preferences`, `work`).
   The concept leaves scope naming to the implementation; this is the
   simplest honest version.
@@ -247,7 +255,7 @@ no gas. The demo walks through the three proofs from the concept:
 
 ```sh
 npm install
-npm test        # node --test, 23 tests, all offline
+npm test        # node --test, 50 tests, all offline
 npm run build   # rebuild demo/bundle.js from src/demo.js (esbuild)
 ```
 

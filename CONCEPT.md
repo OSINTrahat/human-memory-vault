@@ -1,334 +1,338 @@
-# Human-Memory Vault — মানুষের memory-র মতো ডেটাবেস আর নিজের memory-র ভল্ট
+# Human-Memory Vault — A Database Like Human Memory, and Your Own Memory Vault
 
-## এক লাইনে আইডিয়াটা
+## The idea in one line
 
-মানুষের memory যেভাবে লেখে, খোঁজে আর পড়ে, ঠিক ওইভাবে কাজ করা একটা ডেটাবেস, আর তার উপর একটা ব্যক্তিগত ভল্ট — যেখানে একজন মানুষের নিজের memory থাকে, তার নিজের চাবি দিয়ে, কোনো company-র হাতে না, আর সে যেই AI agent-কে অনুমতি দেবে শুধু সেই agent-ই সেটা ব্যবহার করতে পারবে।
+A database that works the way human memory writes, searches, and reads — and on top of it, a personal vault where one person's own memories live, held by their own key, in no company's hands, usable only by the AI agents they permit.
 
-এই ডকুমেন্টটা একটা আইডিয়া আর সেটা বানানোর পুরো প্রসেস। এখানে কোনো তৈরি জিনিসের দাবি করা হয়নি। যে কেউ, TapeOut টিম নিজে বা কোনো builder, এই প্রসেস ধরে জিনিসটা বানাতে পারবে। শেষে TapeOut টিমের কাছে কী কী সিদ্ধান্ত আর সহযোগিতা লাগবে, সেটাও আলাদা করে লেখা আছে।
+This document is an idea and the full process for building it. Nothing here claims to be a finished product. Anyone — the TapeOut team itself or any builder — can build it by following this process. At the end, the decisions and help needed from the TapeOut team are listed separately.
 
-দুইটা স্তর আছে।
+There are two layers.
 
-- প্রথম স্তর, memory ডেটাবেস — মানুষের memory-র মতো লেখা, খোঁজা আর পড়া, যেখানে bias আর নতুন করে render করা দোষ না, বৈশিষ্ট্য।
-- দ্বিতীয় স্তর, Human-Memory Vault — ওই ডেটাবেসের উপর একজনের নিজের memory-র ভল্ট, অনুমতি আর মুছে ফেলার ব্যবস্থা সহ।
+- Layer one, the memory database — writing, searching, and reading like human memory, where bias and re-rendering are not flaws but features.
+- Layer two, the Human-Memory Vault — a person's own memory vault on top of that database, with permission and deletion built in.
 
-## কোন প্রশ্নের উত্তর এটা
+## The question this answers
 
-Blonskr ৫ নভেম্বর ২০২৬-এ @susanryanlin-কে জবাবে তিনটা post দিয়েছিল। তিনটাই একই thread-এ, live browser check-এ ৬ ডিসেম্বর ২০২৬-এ যাচাই করা।
+Blonskr posted three replies to @susanryanlin on 5 November 2026. All three are in the same thread, verified by a live browser check on 6 December 2026.
 
-প্রথম post, https://x.com/Blonskr/status/2118418603389423878:
+First post, https://x.com/Blonskr/status/2118418603389423878:
 
 > "Susan姐，我是觉得如果能按照人类记忆的写入，查询和读取方式做数据库的话，那会打赢所有的数据库。"
 
-মানে: মানুষের memory যেভাবে লেখে, খোঁজে আর পড়ে, ওইভাবে ডেটাবেস বানালে সেটা সব ডেটাবেসকে হারিয়ে দেবে।
+Meaning: if a database could be built the way human memory writes, queries, and reads, it would beat all databases.
 
-দ্বিতীয় post, https://x.com/Blonskr/status/2118424300336365971:
+Second post, https://x.com/Blonskr/status/2118424300336365971:
 
 > "诶？记忆是有偏差的，有美化的，是每次重新渲染的？不是读取的？不应该啊。不读取怎么渲染呢？诶？难道是读取几个元素画面然后自己渲染出来了？所以每次有偏差？"
 
-মানে: memory-তে bias আছে, সুন্দর করে সাজানো হয়, প্রতিবার নতুন করে render করা হয়, পড়া হয় না? না পড়ে render হয় কীভাবে? হয়তো কয়েকটা উপাদান পড়ে নিজে render করে, তাই প্রতিবার একটু আলাদা হয়?
+Meaning: memory is biased, it beautifies, it re-renders every time — it is not read back? How can it render without reading? Maybe it reads a few elements and renders them itself, so it is a little different each time?
 
-তৃতীয় post, https://x.com/Blonskr/status/2118432339177164984:
+Third post, https://x.com/Blonskr/status/2118432339177164984:
 
 > "嗯，可以行，虽然不一定用来做数据库，但是可以做很多东西，有偏差也有有偏差的应用场景。哈哈，但是我觉得很有价值！好像你说的有一些画面感了！"
 
-মানে: হ্যাঁ, হতে পারে। ডেটাবেস না হলেও চলবে, অনেক কাজে লাগানো যাবে, bias-এরও ব্যবহারের জায়গা আছে। খুব valuable মনে হচ্ছে।
+Meaning: yes, it could work. It does not have to be a database — it can be used for many things, and bias also has its use cases. It feels very valuable.
 
-এই তিনটা post থেকে এই concept-এর পড়া: Blonskr একটা ডেটাবেস চেয়েছিল, যেটা মানুষের memory-র মতো কাজ করে। আর সে নিজেই বলেছিল, ডেটাবেস না হলেও চলবে — bias-সহ memory-র অনেক ব্যবহার আছে। এই document দুইটাই ধরে: প্রথমে memory-র মতো ডেটাবেস, তারপর তার সবচেয়ে সরাসরি ব্যবহার, একজনের নিজের memory-র ভল্ট।
+What this concept takes from those three posts: Blonskr wanted a database that works like human memory. And he himself said it does not have to be a database — memory with bias has many uses. This document covers both: first the database like memory, then its most direct use, one person's own memory vault.
 
-## সমস্যাটা কোথায়, দুই রকম memory আলাদা থাকে
+## Where the problem is: two kinds of memory live apart
 
-আজ দুই রকম memory আছে, আর তারা আলাদা জায়গায় থাকে।
+Today there are two kinds of memory, and they live in different places.
 
-মানুষের memory — একজন মানুষ কী জানে, কী পছন্দ করে, কী ঠিক করেছে, কাকে কী বলেছে, গত সপ্তাহে agent-কে কী শিখিয়েছে। এটা থাকে মানুষের মাথায় আর ছড়িয়ে ছিটিয়ে থাকা নোটে।
+Human memory — what a person knows, likes, decided, told whom, what they taught an agent last week. It lives in the person's head and in scattered notes.
 
-AI-এর memory — agent ওই মানুষটা সম্পর্কে কী জানে, কী সিদ্ধান্ত নিয়েছে, কী জমিয়ে রেখেছে। এটা থাকে কোনো company-র সার্ভারে, অথবা চ্যাট বন্ধ হলেই মুছে যাওয়া একটা session-এ।
+AI memory — what an agent knows about that person, what it decided, what it stored. It lives on some company's server, or in a session that is wiped when the chat closes.
 
-এর ফলটা সোজা। agent ভুলে যায়, অথবা এমন কিছু মনে রাখে যেটা রাখার অনুমতি মানুষ দেয়নি। মানুষ দেখতে পারে না agent কী মনে রেখেছে, বদলাতে পারে না, অন্য agent-এর কাছে নিয়ে যেতে পারে না। আর agent-এর memory যদি ভুল হয়, তাহলে ভুল memory-র উপর ভরসা করে agent ভুল কাজ করে — memory না থাকার চেয়ে সেটা খারাপ।
+The result is simple. The agent forgets, or remembers something the person never permitted it to keep. The person cannot see what the agent remembers, cannot change it, cannot carry it to another agent. And if the agent's memory is wrong, the agent acts on wrong memory — which is worse than having no memory at all.
 
-TapeOut-এর দিক থেকে সমস্যাটা আরো পরিষ্কার। TapeSwarm-এ হাজার AI agent একসাথে circuit-এর সমস্যা সমাধান করে, TapeAPI দিয়ে agent-রা যাচাই করা কাজ করে। কিন্তু agent-দের memory-র কোনো স্তর নেই যেটা মানুষের নিজের। Swarm memory আছে, সেটা agent-দের shared memory, circuit নিয়ে। মানুষের নিজের memory-র কোনো জায়গা নেই।
+From TapeOut's side the problem is even clearer. In TapeSwarm, thousands of AI agents solve circuit problems together, and through TapeAPI agents do verified work. But there is no memory layer for agents that belongs to the human. Swarm memory exists — the agents' shared memory, about circuits. There is no place for a person's own memory.
 
-## এখন যা আছে, আর এই concept সেগুলোর কপি কেন না
+## What exists now, and why this concept is not a copy of it
 
-tapeout.link-এ এখন ১০৭টা site আছে, ৯টা category-তে (৬ ডিসেম্বর ২০২৬-এর live check)। তার মধ্যে কোনো memory অ্যাপ, ভল্ট বা agent-memory service নেই। Builder map-এও কোনো memory builder নেই। Gap-টা আসল।
+tapeout.link now lists 107 sites in 9 categories (live check, 6 December 2026). Among them there is no memory app, vault, or agent-memory service. The builder map has no memory builder either. The gap is real.
 
-TapeSwarm-এর swarm memory সবচেয়ে কাছের জিনিস, কিন্তু সেটা অন্য পণ্য। তার mechanism ধার নেওয়া যায় — content-addressed record (hash-ই ID), hash দিয়ে বাঁধা chain, fork/merge, ব্যবহার হলে citation, তিন স্তরের storage, agent-কে শুধু দরকারি অংশ দেওয়া। কিন্তু swarm memory-তে ব্যক্তিগত মালিকানা নেই, অনুমতি নেই, মুছে ফেলার ব্যবস্থা নেই, আর memory গুলো circuit নিয়ে, মানুষ নিয়ে না।
+TapeSwarm's swarm memory is the closest thing, but it is a different product. Its mechanisms can be borrowed — content-addressed records (the hash is the ID), a hash-chained chain, fork/merge, citation when used, three-tier storage, giving the agent only the part it needs. But swarm memory has no personal ownership, no permission, no deletion, and its memories are about circuits, not about people.
 
-বাইরের দুনিয়ায় memory নিয়ে যা আছে:
+What exists in the outside world on memory:
 
-- Mem0 — সবচেয়ে বেশি ব্যবহৃত AI memory layer, open source Apache-2.0, ২০২৬ মাঝামাঝি প্রায় ৬০ হাজার GitHub star। প্রত্যেক কথোপকথনের পর LLM ছোট ছোট fact বের করে, user/agent/run অনুযায়ী scope করে রাখে, অর্থ আর keyword দিয়ে খুঁজে বের করে। কিন্তু default পথে memory থাকে যে host করে তার vector store-এ — user-র কাছে না।
-- Letta (MemGPT) — agent নিজেই নিজের memory চালায়। তিন স্তর: core memory (প্রতিটা prompt-এ থাকা ছোট তথ্য), recall memory (পুরো কথোপকথন), archival memory (vector store)। কিন্তু memory থাকে agent-এর runtime-এ, যে agent চালায় তার কাছে।
-- Zep / Graphiti — কথোপকথন থেকে knowledge graph বানায়, প্রত্যেক edge-এ কখন থেকে কখন পর্যন্ত সত্যি সেটা লেখা থাকে। নতুন fact পুরনোটাকে মুছে না, তার মেয়াদ শেষ করে দেয়। এটাই invalidation, deletion না।
-- CheeseDB — provenance জানে, মুছে ফেলা যায়, hash দিয়ে বাঁধা। একটা source বাতিল করলে সেই source থেকে আসা সবকিছুই বাতিল হয়ে যায়। এখনো preview, স্বাধীন নিরাপত্তা যাচাই হয়নি।
-- FornixDB, Cerememory, HawkinsDB — মস্তিষ্কের মতো করে বানানো local memory, episodic/semantic/procedural, decay আর consolidation আছে। কিন্তু কোনোটাই যাচাই করা যায় এমন, user-এর হাতে থাকা অবকাঠামোতে memory রাখে না।
+- Mem0 — the most widely used AI memory layer, open source Apache-2.0, around 60,000 GitHub stars by mid-2026. After every conversation an LLM extracts small facts, scopes them by user/agent/run, and retrieves them by meaning and keyword. But on the default path the memory lives in the host's vector store — not with the user.
+- Letta (MemGPT) — the agent runs its own memory. Three tiers: core memory (small facts present in every prompt), recall memory (the full conversation), archival memory (a vector store). But the memory lives in the agent's runtime, with whoever runs the agent.
+- Zep / Graphiti — builds a knowledge graph from conversation, and every edge records the period during which it was true. A new fact does not delete the old one; it ends its validity. That is invalidation, not deletion.
+- CheeseDB — knows provenance, can be deleted, is hash-chained. Revoking one source revokes everything that came from that source. Still in preview, no independent security audit yet.
+- FornixDB, Cerememory, HawkinsDB — local memory built brain-style, episodic/semantic/procedural, with decay and consolidation. But none of them stores memory in verifiable infrastructure held by the user.
 
-একটা নাম এখানে একবারই আসবে, prior art হিসাবে: hash দিয়ে বাঁধা, সাইন করা রেকর্ডের ধাঁচটা ecosystem-এ TapeDB (Mosfikur, ৫ ডিসেম্বর ২০২৬) দেখিয়েছিল। এই ভল্ট সেটা ব্যবহার করে না, তার উপর দাঁড়ায় না, তার এক লাইন code-ও নেয় না। ধাঁচটা public cryptography, কারো সম্পত্তি না — ভল্ট সেটা TapeOut-এর নিজের primitive দিয়ে আবার বানাবে।
+One name appears here exactly once, as prior art: the pattern of hash-chained, signed records was shown in this ecosystem by TapeDB (Mosfikur, 5 December 2026). This vault does not use it, does not build on it, does not take a single line of its code. The pattern is public cryptography, nobody's property — the vault rebuilds it with TapeOut's own primitives.
 
-## Concept, দুইটা স্তর
+## The concept, two layers
 
-### প্রথম স্তর, মানুষের memory-র মতো ডেটাবেস
+### Layer one, a database like human memory
 
-Blonskr-এর তিনটা post থেকে এই স্তরের তিনটা কাজ ঠিক হয়।
+Three jobs for this layer follow from Blonskr's three posts.
 
-লেখা। মানুষের memory হুবহু লেখে না। সে উপাদান রাখে — কে, কী, কখন, কোথায়, কোথা থেকে এলো — আর একটা সারাংশ। বারবার একই রকম ঘটনা ঘটলে সেগুলো থেকে একটা সাধারণ fact জন্ম নেয়, যেমন "আমি local storage-এর চেয়ে cloud পছন্দ করি না" — এটা অনেকগুলো ঘটনা থেকে বের হওয়া সিদ্ধান্ত, একটা ঘটনা থেকে না। ডেটাবেসও ওইভাবে লিখবে: প্রত্যেক রেকর্ডে উপাদান, সারাংশ আর উৎস থাকবে, আর বারবার আসা একই রকম রেকর্ড থেকে consolidation করে semantic fact বানাবে, যার প্রমাণ হিসাবে আসল ঘটনাগুলো থেকে যাবে।
+Writing. Human memory does not write verbatim. It keeps elements — who, what, when, where, where it came from — plus a gist. When the same kind of event repeats, a general fact is born from them, for example "I do not prefer cloud over local storage" — a conclusion drawn from many events, not from one. The database will write the same way: every record holds elements, a gist, and a source, and repeated similar records consolidate into a semantic fact, with the original events kept as its proof.
 
-খোঁজা। মানুষের memory exact key দিয়ে খোঁজে না, association দিয়ে খোঁজে — অর্থ, সময়, মানুষ, জায়গা। ডেটাবেসও ওইভাবে খুঁজবে: অর্থ আর সময় আর entity দিয়ে, সারাংশ আগে দেবে, বিস্তারিত চাইলে পরে। Key দিয়ে খোঁজা থাকবে ID হিসাবে, কিন্তু recall-এর মূল পথ হবে associative।
+Searching. Human memory does not search by exact key; it searches by association — meaning, time, person, place. The database will search the same way: by meaning, time, and entity, gist first, detail only on request. Key-based lookup stays as an ID, but the main path for recall is associative.
 
-পড়া। মানুষের memory পড়ে না, নতুন করে render করে। প্রত্যেকবার মনে করার সময় সে জমিয়ে রাখা উপাদান আর এখনকার context দিয়ে একটা নতুন rendering বানায়, আর প্রত্যেক rendering একটু আলাদা হয়। ডেটাবেসও ওইভাবে পড়বে: একটা read মানে একটা signed rendering — কোন উপাদান ব্যবহার হলো, কী বানানো হলো, আগের rendering থেকে কতটা সরে গেল, সব লেখা থাকবে, আর rendering-টাও রেকর্ড হবে। এই সরে যাওয়াটা ভুল না, এটা signal — এটা দেখায় পাঠক (মানুষ বা agent) কী জোর দিল, আর সময়ের সাথে সরে যাওয়া দেখায় মানুষের দৃষ্টিভঙ্গি কীভাবে বদলাচ্ছে। Bias লুকানো হবে না, রেকর্ড করা হবে, দেখা যাবে, ব্যবহার করা যাবে — যেমন preference-এর ওজন, অথবা rendering যখন জমিয়ে রাখা উপাদান থেকে অনেক দূরে সরে যায় তখন সতর্ক করা।
+Reading. Human memory does not read; it re-renders. Every time something is recalled, it builds a new rendering from the stored elements and the current context, and every rendering is a little different. The database will read the same way: a read is a signed rendering — which elements were used, what was built, how far it moved from the previous rendering, all recorded, and the rendering itself recorded too. That drift is not a mistake; it is a signal — it shows what the reader (human or agent) emphasized, and drift over time shows how a person's view is changing. Bias will not be hidden; it will be recorded, visible, and usable — for example as the weight of a preference, or as a warning when a rendering moves far from the stored elements.
 
-এই তিনটা নিয়মই Blonskr-এর post-এর সরাসরি অনুবাদ, এই concept-এর নিজের যোগ করা কিছু না।
+These three rules are a direct translation of Blonskr's posts, not something this concept added on its own.
 
-### দ্বিতীয় স্তর, Human-Memory Vault
+### Layer two, the Human-Memory Vault
 
-প্রথম স্তরের উপর সবচেয়ে সরাসরি ব্যবহার: একজনের নিজের memory-র ভল্ট।
+The most direct use on top of the first layer: one person's own memory vault.
 
-- একজন মানুষ তার নিজের memory সাইন করা, hash দিয়ে বাঁধা রেকর্ড হিসাবে রাখে।
-- যেই AI agent-কে সে অনুমতি দেবে, শুধু সেই agent-ই সেটা ব্যবহার করতে পারবে, সাইন করা, মেয়াদ থাকা অনুমতি দিয়ে।
-- রেকর্ড থাকে encrypted অবস্থায় TapeRelay-তে, আর তার Merkle root থাকে চেইনে।
-- কোনো login নেই, কোনো account নেই, কোনো company ডেটা ধরে রাখে না — মালিকের device-এ থাকা চাবিই ভল্ট।
+- A person keeps their own memories as signed, hash-chained records.
+- Only the AI agent they permit can use them, with a signed, expiring permission.
+- Records live encrypted on TapeRelay, and their Merkle root lives on-chain.
+- No login, no account, no company holding the data — the key on the owner's device is the vault.
 
-ভল্ট আর notes অ্যাপের পার্থক্য: notes অ্যাপে যাচাই নেই, agent-এর interface নেই, অনুমতি নেই, মুছে ফেলার প্রমাণ নেই। ভল্টে চারটাই আছে।
+How the vault differs from a notes app: a notes app has no verification, no agent interface, no permission, and no proof of deletion. The vault has all four.
 
-## পাঁচটা সিদ্ধান্ত, যা এই document-এ ঠিক করা হলো
+## The five decisions settled in this document
 
-### সিদ্ধান্ত ১, memory কী
+### Decision 1 — what a memory is
 
-**সিদ্ধান্ত:** একটা memory হলো একটা ছোট signed JSON রেকর্ড, এই আকারে: `{author_pubkey, kind, content, created_at, prev_hash, signature}`।
+**Decision:** a memory is a small signed JSON record, in this shape: `{author_pubkey, kind, content, created_at, prev_hash, signature}`.
 
-- kind তিন রকম: episodic (কী ঘটল, কখন, কোথায়), semantic (fact আর পছন্দ, বারবার আসা episode থেকে consolidation করে বানানো), procedural (কীভাবে করি, অভ্যাস, কাজের ধরণ)।
-- প্রত্যেক memory-তে gist (ছোট সারাংশ) আর detail (পুরো বিষয়) দুটোই থাকে, যাতে agent সস্তায় gist পড়তে পারে, detail লাগলেই শুধু নেয়।
-- প্রত্যেক রেকর্ডে provenance থাকে — কোথা থেকে এলো, কোন কথোপকথন, কোন agent, কোন source, কখন। provenance ছাড়া memory-কে default হিসাবে অবিশ্বাস করা হয়।
-- লেখক আলাদা করা থাকে: মানুষের লেখা আর agent-এর লেখা আলাদা kind, আলাদা চাবি দিয়ে সাইন করা। Agent একটা memory প্রস্তাব করতে পারে ("আমি শিখলাম তুমি X পছন্দ করো"), কিন্তু সেটা মানুষের core memory-তে ঢুকবে শুধু মানুষ confirm করলে। Confirm না হলে সেটা agent-এর লেখা হিসাবে, unconfirmed চিহ্ন সহ থাকে, কখনো মানুষের নিজের memory হিসাবে গণ্য হয় না।
-- Hash দিয়ে বাঁধা: প্রত্যেক রেকর্ডে আগেরটার hash থাকে। মাঝখানের একটা রেকর্ড বদলালে তার পরের সব chain ভেঙে যায়, যে কেউ head থেকে পুরো chain আবার যাচাই করতে পারে। Content-addressed: রেকর্ডের hash-ই তার ID, একই বিষয় একবারই থাকে, যে কেউ যাচাই করতে পারে।
+- Three kinds: episodic (what happened, when, where), semantic (a fact or preference, consolidated from repeated episodes), procedural (how I do something, a habit, a way of working).
+- Every memory has both a gist (short summary) and detail (the full matter), so an agent can read the gist cheaply and take the detail only when needed.
+- Every record carries provenance — where it came from, which conversation, which agent, which source, when. A memory without provenance is distrusted by default.
+- Authors are kept separate: human writing and agent writing are different kinds, signed with different keys. An agent can propose a memory ("I learned you prefer X"), but it enters a person's core memory only when the person confirms it. Unconfirmed, it stays marked as agent-written, and is never treated as the person's own memory.
+- Hash-chained: every record carries the previous record's hash. Changing one record in the middle breaks the whole chain after it; anyone can re-verify the full chain from the head. Content-addressed: a record's hash is its ID, the same matter exists once, and anyone can verify it.
 
-**কেন এই সিদ্ধান্ত:** মানুষের memory-র মতো লেখা, খোঁজা আর পড়ার জন্য রেকর্ডের আকারটাই আসল। Gist + detail ছাড়া agent-কে পুরো ভল্ট পড়তে হয়, সেটা TapeSwarm-এর নিয়মের উল্টো (agent শুধু দরকারি অংশ পায়)। Provenance ছাড়া ভুল memory ধরা যায় না। আর লেখক আলাদা না করলে agent-এর লেখা মানুষের memory-তে মিশে যায়, সেটাই আজকের সবচেয়ে বড় সমস্যা।
+**Why this decision:** the shape of the record is what makes writing, searching, and reading like human memory possible. Without gist + detail, an agent must read the whole vault, which is the opposite of TapeSwarm's rule (the agent gets only the part it needs). Without provenance, a wrong memory cannot be caught. And without separating authors, agent writing blends into human memory — the biggest problem today.
 
-### সিদ্ধান্ত ২, অনুমতির নিয়ম
+### Decision 2 — the permission rules
 
-**সিদ্ধান্ত:** অনুমতি মানে signed grant, চেইনে রেকর্ড হিসাবে থাকে। Default deny — grant না থাকলে কিছুই শেয়ার হয় না।
+**Decision:** permission means a signed grant, stored as a record on the chain. Default deny — without a grant, nothing is shared.
 
-- দুই রকম grant: per-memory (এই agent এই memory গুলো পড়তে পারবে) আর per-agent scope (এই agent scope X পড়তে পারবে, scope Y-তে লিখতে পারবে, scope Z কখনো ছুঁতে পারবে না)। প্রত্যেকটার মেয়াদ থাকে।
-- Agent-কে শুধু দরকারি অংশ দেওয়া হয়, পুরো ভল্ট কখনো না। Agent পুরো ভল্ট চাইলে কিছুই পাবে না, তাকে scope চাইতে হবে।
-- Agent-এর লেখা মানুষের core memory-তে ঢুকতে মানুষের confirmation লাগে (সিদ্ধান্ত ১)।
-- Revoke মানে চেইনে একটা signed revocation রেকর্ড যোগ করা। পাঠক memory দেওয়ার আগে revocation যাচাই করতে বাধ্য। একটা source বাতিল করলে সেই source থেকে আসা সবকিছুই বাতিল হয়ে যায়, CheeseDB-র ধাঁচে।
-- Grant নিজে sensitive হলে (যেমন কোনো agent "medical" scope পড়তে পারে, এই তথ্যটাই sensitive) grant-টা সেই agent-এর চাবি দিয়ে encrypt করা হয়। Agent শুধু নিজের grant-ই দেখতে পারে।
-- Audit: grant চেইনে থাকে বলে মালিক পরে প্রমাণ করতে পারে agent-কে কী দেখতে দেওয়া হয়েছিল, কখন, কতদিনের জন্য।
+- Two kinds of grant: per-memory (this agent may read these memories) and per-agent scope (this agent may read scope X, may write to scope Y, may never touch scope Z). Every one has an expiry.
+- The agent is given only the part it needs, never the whole vault. If an agent asks for the whole vault it gets nothing; it must ask for a scope.
+- An agent's writing needs a person's confirmation to enter human core memory (Decision 1).
+- Revoking means adding a signed revocation record to the chain. A reader must check revocation before giving out a memory. Revoking a source revokes everything that came from that source, in the CheeseDB pattern.
+- If the grant itself is sensitive (for example, the fact that an agent may read a "medical" scope is itself sensitive), the grant is encrypted with that agent's key. An agent can see only its own grant.
+- Audit: because grants live on the chain, the owner can later prove what an agent was allowed to see, when, and for how long.
 
-**কেন এই সিদ্ধান্ত:** অনুমতি যদি মুখের কথা হয় বা একটা company-র সার্ভারে থাকে, তাহলে মালিকের প্রমাণ করার কিছু থাকে না। Signed grant চেইনে থাকলে অনুমতি যাচাই করা যায়, আর revoke করলে সেটাও সবার চোখের সামনে থাকে। Default deny না থাকলে ভল্টের মানে থাকে না — একটা ভুলেই সব memory বেরিয়ে যায়।
+**Why this decision:** if permission is only spoken, or lives on one company's server, the owner has nothing to prove with. A signed grant on the chain can be verified, and a revocation is visible to everyone. Without default deny the vault means nothing — one mistake leaks every memory.
 
-### সিদ্ধান্ত ৩, মুছে ফেলা — "ভুলে যাওয়া" মানে কী
+### Decision 3 — deletion: what "forgetting" means
 
-**সিদ্ধান্ত:** "ভুলে যাওয়া" মানে বিষয়বস্তু চিরকালের জন্য পড়া যাবে না। তার মূল উপায় crypto-shredding, সাথে invalidation আর source revocation।
+**Decision:** "forgetting" means the content can never be read again. The core method is crypto-shredding, with invalidation and source revocation layered on top.
 
-- Crypto-shredding (মূল উপায়): প্রত্যেক memory আলাদা একটা per-memory key দিয়ে encrypt করা থাকে। Memory মুছতে হলে সেই key-টা মুছে ফেলা হয়। Ciphertext TapeRelay-তে থেকে যায়, কিন্তু চিরকালের জন্য পড়া যায় না। Chain-এ শুধু hash থেকে যায় — প্রমাণ যে একটা রেকর্ড ছিল, কোন ক্রমে ছিল — বিষয়বস্তু না। মুছে ফেলা আসল (বিষয়বস্তু গেছে) আর যাচাই করা যায় (key গেছে)।
-- Invalidation (দ্বিতীয় স্তর, Zep-এর ধাঁচ): fact বদলে গেলে পুরনো রেকর্ড মুছে ফেলা হয় না, তার মেয়াদ শেষ করে দেওয়া হয় — "এটা X তারিখ পর্যন্ত সত্যি ছিল, এখন আর না।" এতে provenance আর audit থাকে, আর invalidation মানে এমন পাঠক পুরনো fact আর দেয় না। কিন্তু পুরনো বিষয়বস্তু chain-এ পড়া যায়, তাই এটা কঠিন অর্থে "ভুলে যাওয়া" না — এটা "এই fact আর সত্যি না"।
-- Source revocation (তৃতীয় স্তর, CheeseDB-র ধাঁচ): একটা source বাতিল করলে সেই source থেকে আসা সবকিছুই বাতিল হয়। "ওই কথোপকথন থেকে আসা সব ভুলে যাও" — বাস্তবে এটাই সবচেয়ে বেশি লাগবে। এর নিচেও crypto-shredding থাকতে হবে, যাতে বিষয়বস্তু আসলেই পড়া না যায়।
+- Crypto-shredding (the core method): every memory is encrypted with its own per-memory key. To delete a memory, that key is deleted. The ciphertext stays on TapeRelay, but it can never be read again. Only the hash stays on the chain — proof that a record existed, in which order — not the content. The deletion is real (the content is gone) and verifiable (the key is gone).
+- Invalidation (second layer, in the Zep pattern): when a fact changes, the old record is not deleted; its validity is ended — "this was true until date X, not anymore." That keeps provenance and audit, and invalidation means readers are no longer given the old fact. But the old content can still be read on the chain, so in the strict sense this is not "forgetting" — it is "this fact is no longer true."
+- Source revocation (third layer, in the CheeseDB pattern): revoking a source revokes everything that came from that source. "Forget everything from that conversation" — in practice this is what will be needed most. Underneath it there must still be crypto-shredding, so the content truly cannot be read.
 
-**সত্যি কথাটা এখানেই লিখে রাখা দরকার:** append-only chain-এ নিখুঁতভাবে মোছা যায় না। এই concept যে guarantee দেয় সেটা হলো বিষয়বস্তু পড়া যাবে না, আর মুছে ফেলার প্রমাণ হিসাবে key-deletion receipt থাকবে। কিন্তু একটা সীমা আছে, সেটা লুকানো যাবে না: মালিক নিজে key-র copy বানিয়ে রেখে থাকলে সেটা ভল্ট প্রমাণ করতে পারে না। ভল্ট প্রমাণ করে key ভল্টের key store থেকে মোছা হয়েছে, আর index-এ থাকা সব copy গেছে। মালিকের নিজের backup-এর দায়িত্ব মালিকের।
+**The honest point must be written here:** on an append-only chain, nothing can be erased perfectly. What this concept guarantees is that the content cannot be read, and that a key-deletion receipt proves the deletion. But there is a limit that must not be hidden: if the owner made a copy of the key themselves, the vault cannot prove that. The vault proves the key was deleted from the vault's key store, and every copy in the index is gone. The owner's own backup is the owner's responsibility.
 
-**কেন এই সিদ্ধান্ত:** মানুষের মুছে ফেলার অধিকার ছাড়া ভল্ট চলবে না। শুধু invalidation দিলে বিষয়বস্তু থেকে যায়, সেটা ভুলে যাওয়া না। শুধু chain থেকে মুছতে গেলে chain-ই ভেঙে যায়। Crypto-shredding-ই একমাত্র উপায় যেখানে chain অটুট থাকে আর বিষয়বস্তু চিরকালের জন্য যায়।
+**Why this decision:** without a person's right to delete, the vault cannot work. Invalidation alone leaves the content in place, which is not forgetting. Deleting from the chain alone breaks the chain. Crypto-shredding is the only way the chain stays intact and the content is gone forever.
 
-### সিদ্ধান্ত ৪, ডেটা কোথায় থাকবে
+### Decision 4 — where the data lives
 
-**সিদ্ধান্ত:** তিন স্তরের storage। Encrypted রেকর্ড TapeRelay-তে, Merkle root চেইনে, frontend DeWEB container-এ। TapeRelay শুধু sync আর backup-এর স্তর, একমাত্র copy না।
+**Decision:** three-tier storage. Encrypted records on TapeRelay, the Merkle root on-chain, the frontend in a DeWEB container. TapeRelay is only the sync and backup tier, never the only copy.
 
-- TapeKit container-এ একটা file সর্বোচ্চ 8.4 MB হতে পারে, তাই ভল্ট নিজে একটা container-এ থাকতে পারে না। এই সীমাই ডিজাইন ঠিক করে দেয়।
-- Encrypted বিষয়বস্তু TapeRelay-তে, 1 MiB SHA-256 নামের chunk হিসাবে। Node শুধু ciphertext দেখে, filename বা বিষয়বস্তু দেখে না। TapeRelay এখন Alpha-তে, ৫টা official node (relay1 থেকে relay5), প্রতি circuit প্রতি node-এ 5 GiB ফ্রি, মেসেজে গ্যাস লাগে না, ৩০ দিন থাকে।
-- ছোট anchor চেইনে — ভল্টের hash chain-এর Merkle root আর version root। চেইন দেখে যে কেউ chain যাচাই করতে পারে, কোনো সার্ভারে ভরসা না করে।
-- Frontend একটা static DeWEB site, circuit container-এ, TapeKit দিয়ে খোলা যায়। ব্রাউজারেই decrypt হয়, সার্ভারে না।
-- TapeRelay বন্ধ থাকলে কী হবে: মালিকের device-এ encrypted রেকর্ডের পুরো local copy থাকে। TapeRelay sync আর backup-এর স্তর, একমাত্র copy না। Relay বন্ধ থাকলে মালিক নিজের copy দিয়েই চালাতে পারে, আর relay ফিরলে sync হয়। Frontend container বদলে গেলেও রেকর্ড বেঁচে থাকে, কারণ রেকর্ড container-এ থাকে না, TapeRelay-তে আর মালিকের device-এ থাকে। Frontend-এর signed copy থেকে সেটা আবার publish করা যায়।
+- A TapeKit container can hold one file of at most 8.4 MB, so the vault itself cannot live in one container. That limit decides the design.
+- Encrypted content lives on TapeRelay, as 1 MiB SHA-256-named chunks. A node sees only ciphertext — not the filename, not the content. TapeRelay is now in Alpha: 5 official nodes (relay1 to relay5), 5 GiB free per circuit per node, messages cost no gas, kept for 30 days.
+- A small anchor goes on-chain — the vault's hash chain Merkle root and version root. Anyone can verify the chain from the chain, without trusting any server.
+- The frontend is a static DeWEB site, in a circuit container, openable through TapeKit. Decryption happens in the browser, not on a server.
+- What happens if TapeRelay goes down: the owner's device holds a full local copy of the encrypted records. TapeRelay is the sync and backup tier, never the only copy. If the relay is down, the owner can keep going on their own copy, and sync when the relay returns. If the frontend container changes, the records still survive, because records do not live in the container — they live on TapeRelay and on the owner's device. The frontend can be published again from a signed copy.
 
-**কেন এই সিদ্ধান্ত:** একটাই জায়গায় ডেটা রাখলে সেটাই single point of failure। তিন স্তরে রাখলে কোনো একটা স্তর গেলেও memory বাঁচে। আর মালিকের device-এ local copy রাখা মানে ভল্ট কখনো পুরোপুরি অন্যের হাতে থাকে না।
+**Why this decision:** data in one place is a single point of failure. In three tiers, if any one tier goes down, the memories survive. And keeping a local copy on the owner's device means the vault is never entirely in someone else's hands.
 
-### সিদ্ধান্ত ৫, পরিচয় আর recovery — কোনো login ছাড়া
+### Decision 5 — identity and recovery, with no login
 
-**সিদ্ধান্ত:** পরিচয় মানে device-এ থাকা secp256k1 keypair। Public key-ই মালিক, private key কখনো device ছাড়ে না। কোনো account নেই, signup নেই, login screen নেই, কোথাও না। Signature EVM-compatible ECDSA, যাতে যেকোনো EVM tool দিয়ে যাচাই করা যায়।
+**Decision:** identity means a secp256k1 keypair held on the device. The public key is the owner; the private key never leaves the device. No account, no signup, no login screen, nowhere. Signatures are EVM-compatible ECDSA, so any EVM tool can verify them.
 
-- প্রথম ব্যবহার: এক tap-এ device-এ keypair তৈরি হয়, কোনো form না, নাম না, email না। প্রথম screen-এই 12 শব্দের backup phrase একবার দেখানো হয়, আর সেটা লিখে রাখা onboarding-এর অংশ, লুকানো setting না। Phrase skip করতে হলে স্পষ্ট করে "আমি বুঝেছি, সব হারাতে পারি" চাপতে হবে, চুপচাপ skip করা যাবে না।
-- ফিরে আসা: device একটা নতুন challenge-এ সাইন করে, biometric unlock থাকলে fingerprint বা face দিয়ে। কোনো screen নেই, কিছু টাইপ করতে হয় না। মানুষের কাছে মনে হবে ভল্ট শুধু তাকে মনে রেখেছে, save file-এর মতো।
-- দ্বিতীয় device: তিনটা রাস্তা, এই ক্রমে। প্রথম, QR pairing — নতুন device QR দেখায়, পুরনো device scan করে নতুন device-এর নিজের device key-কে delegate করে, primary key কখনো নড়ে না, নতুন device-এর key-র scope আর মেয়াদ থাকে, primary চাইলে বাতিল করতে পারে। দ্বিতীয়, remote signer — ফোনে key থাকে (NIP-46 bunker ধাঁচ), desktop চাইলে ফোন সাইন করে দেয়, প্রত্যেক request অনুমোদন সহ। তৃতীয়, backup restore — নতুন device-এ 12 শব্দ লিখে key ফেরত আনা।
-- Rotation: Nostr-এ rotation-এর কোনো standard নেই, তাই ভল্ট নিজে rotation ঠিক করবে — rotation statement-এর আকার, social recovery-র quorum (২-৩টা বিশ্বস্ত key মিলে নতুন key-তে যাওয়ার অনুমোদন দেয়), আর game আর agent-রা কীভাবে জানবে key বদলেছে। এই spec-টা concept-এর অংশ, পরে বানানোর সময় না।
-- Key চুরি হলে: চোর ভল্ট পড়তে পারে আর মালিক সেজে সাইন করতে পারে, rotation না হওয়া পর্যন্ত। প্রতিকার rotation spec আর নতুন key-তে আবার encrypt করা। চোর যা copy করে নিয়েছে সেটা আর unread করা যাবে না, এই সীমাটা সত্যি করে বলতে হবে।
-- WebAuthn/passkey শুধু চাবির ভল্ট হিসাবে ব্যবহার হবে, পরিচয়ের ব্যবস্থা হিসাবে না। Passkey ব্যবস্থা সার্ভারে per-user রেকর্ড রাখে, সেটা account-ই, তাই এই নিয়মে সেটা চলবে না। Wallet শুধু optional linked key — দুই চাবিই linkage statement-এ সাইন করে, কখনো login হিসাবে না।
+- First use: one tap creates a keypair on the device — no form, no name, no email. On the very first screen the 12-word backup phrase is shown once, and writing it down is part of onboarding, not a hidden setting. To skip the phrase you must explicitly tap "I understand, I can lose everything" — it cannot be skipped silently.
+- Returning: the device signs a fresh challenge, with a fingerprint or face unlock if biometrics are available. No screen, nothing to type. To the person it feels like the vault simply remembered them, like a save file.
+- Second device: three routes, in this order. First, QR pairing — the new device shows a QR code, the old device scans it and delegates the new device's own device key; the primary key never moves, the new device's key has a scope and an expiry, and the primary can revoke it. Second, remote signer — the key stays on the phone (NIP-46 bunker pattern), and the desktop asks the phone to sign, with approval for each request. Third, backup restore — write the 12 words on the new device and the key comes back.
+- Rotation: Nostr has no standard for rotation, so the vault will define its own — the shape of a rotation statement, the quorum for social recovery (2–3 trusted keys together approving a move to a new key), and how games and agents learn that a key changed. This spec is part of the concept, not something to decide later during building.
+- If a key is stolen: the thief can read the vault and sign as the owner, until rotation happens. The remedy is the rotation spec and re-encrypting under a new key. What the thief already copied cannot be made unreadable again — that limit must be stated honestly.
+- WebAuthn/passkeys are used only as the vault for the key, not as the identity system. A passkey system keeps a per-user record on a server — that is an account, so it does not pass this rule. A wallet is only an optional linked key — both keys sign a linkage statement, never as a login.
 
-**প্রথম screen-এ সাদা ভাষায় সতর্কবার্তা, লুকানো যাবে না:** device হারিয়ে গেলে আর backup না থাকলে memory চিরকালের জন্য যাবে, কেউ ফেরত দিতে পারবে না। Game-এর পরিচয় হারালে আবার খেলে বানানো যায়, সারাজীবনের memory আর বানানো যায় না। এই risk-টা লুকিয়ে রাখলে সেটা অসততা হবে।
+**The plain-language warning on the first screen, not hidden:** if you lose the device and do not have your backup, your memories are gone forever, and nobody can bring them back. Losing a game identity can be fixed by playing again; a lifetime of memories cannot be rebuilt. Hiding this risk would be dishonest.
 
-**কেন এই সিদ্ধান্ত:** user-এর নিয়ম পরিষ্কার — মানুষের login নেওয়া ঠিক হবে না। Keypair মডেলই একমাত্র রাস্তা যেখানে কোনো login নেই, কোনো central credential store নেই, চুরি করার মতো কিছু নেই। আর secp256k1 + ECDSA বেছে নেওয়ার কারণ, TapeOut-এর দুনিয়া EVM — BEM BNB Chain-এ, তাই একই চাবি দিয়ে identity আর wallet দুটোই চলে, দ্বিতীয় চাবি লাগে না।
+**Why this decision:** the user's rule is clear — taking people's logins is not right. The keypair model is the only route with no login, no central credential store, and nothing to steal. And secp256k1 + ECDSA was chosen because TapeOut's world is EVM — BEM is on BNB Chain — so one key serves both identity and wallet, and no second key is needed.
 
-## কীভাবে কাজ করবে, একটা memory যেভাবে যায়
+## How it works: one memory's journey
 
-একজন মানুষ ভল্টে একটা memory লেখে, "আমি local storage-এর চেয়ে cloud পছন্দ করি না।" তখন পর পর এই কাজগুলো হবে।
+A person writes a memory in the vault: "I prefer local storage over cloud." These steps happen, in order.
 
-1. Client memory রেকর্ড বানায় — kind semantic, gist আর detail, provenance (কোথা থেকে এলো, কখন), আগের রেকর্ডের hash।
-2. রেকর্ডের hash বের করে, মালিকের device key দিয়ে সাইন করে।
-3. রেকর্ডটা per-memory key দিয়ে encrypt করে, TapeRelay-তে chunk হিসাবে তোলে।
-4. নতুন Merkle root হিসাব করে চেইনে anchor করে।
-5. মালিকের device-এ encrypted copy থেকে যায়, তাই internet ছাড়াও ভল্ট খোলা যায়।
+1. The client builds the memory record — kind semantic, gist and detail, provenance (where it came from, when), the previous record's hash.
+2. The record's hash is computed and signed with the owner's device key.
+3. The record is encrypted with a per-memory key and uploaded to TapeRelay as a chunk.
+4. The new Merkle root is computed and anchored on-chain.
+5. An encrypted copy stays on the owner's device, so the vault opens even without internet.
 
-একটা agent memory পড়তে চাইলে এই কাজগুলো হবে।
+When an agent wants to read a memory, these steps happen.
 
-1. Agent একটা scope চায়, যেমন "preferences পড়তে চাই, ৭ দিনের জন্য।"
-2. মালিক grant দেয় — signed grant, চেইনে রেকর্ড।
-3. Agent grant দেখায়, মালিকের client grant যাচাই করে, revocation আছে কিনা দেখে।
-4. Client শুধু ওই scope-এর memory decrypt করে, gist আগে দেয়, detail লাগলে পরে।
-5. Agent যা পড়ল, তার প্রমাণ হিসাবে rendering রেকর্ড হয় — কোন memory ব্যবহার হলো, কী rendering বানানো হলো, কতটা সরে গেল।
+1. The agent asks for a scope, for example "I want to read preferences, for 7 days."
+2. The owner grants it — a signed grant, recorded on the chain.
+3. The agent shows the grant; the owner's client verifies the grant and checks for revocation.
+4. The client decrypts only the memories in that scope, gist first, detail only on demand.
+5. What the agent read is recorded as proof in a rendering record — which memory was used, what rendering was built, how far it drifted.
 
-Memory মুছতে চাইলে মালিক per-memory key মুছে দেয়, key-deletion receipt রেকর্ড হয়, আর সেই memory-র ciphertext চিরকালের জন্য পড়া যায় না। একটা source বাতিল করতে চাইলে revocation রেকর্ড যোগ হয়, আর সেই source থেকে আসা সব memory-র key একসাথে মুছে যায়।
+To delete a memory, the owner deletes its per-memory key, a key-deletion receipt is recorded, and that memory's ciphertext can never be read again. To revoke a source, a revocation record is added, and the keys of every memory from that source are deleted together.
 
-## BEM-এর flow, সত্যি কথাসহ
+## The BEM flow, honestly
 
-নিয়ম একটাই: নিজের memory রাখতে টাকা লাগবে না। নিজের memory-র ভাড়া নিলে কেউ ব্যবহার করবে না।
+One rule: keeping your own memories costs nothing. If keeping your own memories charged rent, nobody would use it.
 
-| জিনিস | ফ্রি না BEM-এ | কেন |
+| Item | Free or in BEM | Why |
 |---|---|---|
-| নিজের ভল্ট, নিজের memory লেখা আর পড়া | ফ্রি | ভাড়া নিলে কেউ আসবে না, ফ্রি থাকলেই ভল্ট সব জায়গায় বসবে |
-| TapeRelay-র ফ্রি সীমার ভিতরে storage (প্রতি circuit প্রতি node-এ 5 GiB) | ফ্রি | TapeRelay-র নিজের ফ্রি সীমা, ভল্ট তার ভিতরেই চলে |
-| Grant দেওয়া, revoke করা | ফ্রি | অনুমতি দেওয়া আর তুলে নেওয়া মালিকের অধিকার, এর উপর টাকা নেওয়া যায় না |
-| ফ্রি সীমার বাইরে storage | BEM-এ, প্রতি GiB, নিয়মিত | বেশি জায়গা মানে আসল খরচ, সেটা যে ব্যবহার করে সে দেবে |
-| চেইনে anchor করা (Merkle root প্রকাশ) | BEM-এ, প্রতি anchor বা প্রতি সময় | Anchor-এ গ্যাস আর কাজের খরচ আছে |
-| Agent-এর memory পড়া | BEM-এ, ছোট ফি প্রতি read, agent দেয় অথবা মালিক agent-এর ব্যবহারের জন্য দেয় | ফি-টা abuse দামি করে, আর storage-এর টাকা দেয় |
-| Verified memory export (সাইন করা, যাচাই করা যায় এমন copy) | BEM-এ | যাচাই করা copy-র কাজের দাম আছে |
-| Memory audit (agent কী দেখেছে, প্রমাণ সহ) | BEM-এ | Audit-এর কাজের দাম আছে |
-| Shared family / team ভল্ট, multi-key governance | BEM-এ | একাধিক চাবির ব্যবস্থা আর বেশি storage |
+| Your own vault, writing and reading your own memories | Free | Rent would keep everyone away; free is how the vault spreads everywhere |
+| Storage within TapeRelay's free limit (5 GiB per circuit per node) | Free | TapeRelay's own free limit; the vault runs inside it |
+| Granting and revoking | Free | Giving and taking back permission is the owner's right; it cannot be charged for |
+| Storage beyond the free limit | In BEM, per GiB, recurring | More space is a real cost, paid by whoever uses it |
+| Anchoring on-chain (publishing the Merkle root) | In BEM, per anchor or per period | Anchoring costs gas and work |
+| An agent reading a memory | In BEM, a small fee per read, paid by the agent or by the owner for the agent's use | The fee makes abuse expensive, and pays for storage |
+| Verified memory export (a signed, verifiable copy) | In BEM | A verifiable copy is worth the work |
+| Memory audit (what an agent saw, with proof) | In BEM | An audit is worth the work |
+| Shared family / team vaults, multi-key governance | In BEM | More keys to manage and more storage |
 
-ফি কোথায় যাবে, তার নীতি: ফি storage আর verification-এর কাজের টাকা দেবে, আর একটা অংশ burn হবে। ঠিক ভাগটা টিমকে ঠিক করতে হবে, এই document-এ কোনো অনুপাত বানানো হয়নি।
+Where the fees go, as a principle: fees pay for storage and verification work, and a share is burned. The exact split is for the team to decide; no ratio is invented in this document.
 
-**সত্যি সীমাটা এখানে লিখে রাখা দরকার:** BEM-এর flow এখানে TapeRelay-র storage অর্থনীতি বা marketplace-এর ফি-র চেয়ে পাতলা। ভল্টের মূল্য trust, আর trust-এর উপর ভাড়া বসানো সাবধানে করতে হয়। প্রতিদিনের যে আসল demand আছে সেটা storage আর agent read, প্রত্যেক user-এর জন্য, প্রতিদিন — কিন্তু এই concept কোনো BEM sink-এর প্রতিশ্রুতি দিচ্ছে না, যেটা দেখাতে পারবে না।
+**The honest limit must be written here:** the BEM flow here is thinner than TapeRelay's storage economics or a marketplace's fees. The vault's value is trust, and rent on trust must be handled carefully. The real everyday demand is storage and agent reads, per user, every day — but this concept promises no BEM sink it cannot show.
 
-## ধাপে ধাপে বানানোর পুরো প্রসেস
+## The full build process, step by step
 
-### ধাপ ০, হাতে চালানো পরীক্ষা, কোনো কোড না
+### Step 0 — manual test, no code
 
-কোড লেখার আগে ৭-১৪ দিন ধরে হাতে পরীক্ষা করতে হবে। ছোট একটা দল — টিমের লোক আর কয়েকজন volunteer — নিজের memory সাইন করা text রেকর্ড হিসাবে একটা shared folder-এ রাখবে, hash chain একটা ছোট script দিয়ে হিসাব করবে, আর agent-রা লিখিত grant দিয়ে সেগুলো ব্যবহার করবে।
+Before any code is written, test by hand for 7–14 days. A small group — team members and a few volunteers — keeps their own memories as signed text records in a shared folder, computes the hash chain with a small script, and agents use them with written grants.
 
-শেষ হওয়ার শর্ত, এক পাতার নোট — মানুষ আসলেই প্রতিদিন memory লিখল কিনা, agent memory পেয়ে ভালো কাজ করল কিনা, কী ভাঙল। এই ধাপ ব্যর্থ হলে কোডে এক টাকাও খরচ হয়নি।
+The exit condition is a one-page note: did people actually write memories every day, did agents do visibly better work with memory, what broke. If this step fails, not a cent was spent on code.
 
-### ধাপ ১, MVP
+### Step 1 — MVP
 
-- DeWEB static site হিসাবে ভল্ট client, TapeKit দিয়ে প্রকাশ।
-- Key তৈরি আর 12 শব্দের backup phrase, প্রথম screen-এই।
-- Encrypted রেকর্ড TapeRelay-তে লেখা আর পড়া, Merkle root চেইনে anchor।
-- Grant আর revocation, চেইনে রেকর্ড হিসাবে।
-- একটা agent integration — একটা agent grant দিয়ে ভল্ট পড়ে।
+- Vault client as a DeWEB static site, published with TapeKit.
+- Key creation and the 12-word backup phrase, on the first screen.
+- Encrypted records written and read on TapeRelay, Merkle root anchored on-chain.
+- Grants and revocations as records on the chain.
+- One agent integration — one agent reads the vault with a grant.
 
-শেষ হওয়ার শর্ত, তিনটা প্রমাণ — ব্রাউজারের ডেটা clear করলেও memory ফেরে, দ্বিতীয় device-এ একই ভল্ট দেখা যায়, একটা রেকর্ড বদলে দিলে verify ফেল করে।
+Exit condition, three proofs: memories return after the browser data is cleared, the same vault is visible on a second device, and changing one record makes verification fail.
 
-### ধাপ ২, memory ইঞ্জিন
+### Step 2 — the memory engine
 
-- Consolidation — বারবার আসা episode থেকে semantic fact বানানো, প্রমাণ হিসাবে episode থেকে যাবে।
-- Re-rendering recall — প্রত্যেক read-এ signed rendering, deviation log সহ।
-- Gist + detail retrieval, associative খোঁজা।
-- Deletion — crypto-shredding, invalidation, source revocation, তিনটাই, আর মুছে ফেলার প্রমাণ।
-- Audit view — agent কী দেখেছে, প্রমাণ সহ দেখানো।
+- Consolidation — semantic facts built from repeated episodes, with the episodes kept as proof.
+- Re-rendering recall — a signed rendering on every read, with a deviation log.
+- Gist + detail retrieval, associative search.
+- Deletion — crypto-shredding, invalidation, and source revocation, all three, with proof of deletion.
+- Audit view — showing what an agent saw, with proof.
 
-শেষ হওয়ার শর্ত, মুছে ফেলা memory আর পড়া যায় না (decrypt চেষ্টা করে দেখানো), আর একটা semantic fact তার episode গুলো থেকে বানানো যায়।
+Exit condition: a deleted memory can no longer be read (shown by a failed decrypt attempt), and a semantic fact can be built from its episodes.
 
-### ধাপ ৩, ecosystem
+### Step 3 — ecosystem
 
-- Shared family / team ভল্ট, multi-key governance।
-- Verified memory export, তৃতীয় পক্ষ যাচাই করতে পারে।
-- দ্বিতীয় storage backend, TapeRelay-র পাশাপাশি।
-- Public verification dashboard — যে কেউ anchor আর chain যাচাই করতে পারে।
-- Agent-দের জন্য grant-এর বাজার — agent scope চায়, মালিক grant দেয়।
+- Shared family / team vaults, multi-key governance.
+- Verified memory export, checkable by a third party.
+- A second storage backend, alongside TapeRelay.
+- A public verification dashboard — anyone can verify anchors and the chain.
+- A market for agent grants — an agent asks for a scope, the owner grants it.
 
-শেষ হওয়ার শর্ত, দ্বিতীয় একটা agent বা অ্যাপ একই ভল্ট ব্যবহার করতে পারে, কোড না বদলে।
+Exit condition: a second agent or app can use the same vault without changing the code.
 
-সময়ের সংখ্যাগুলো ধারণা, প্রতিশ্রুতি না — টিমের আকার আর TapeRelay-র অবস্থার উপর বদলাবে।
+The time numbers are estimates, not promises — they change with team size and TapeRelay's state.
 
-## টিম কী বানাবে, আর কী এখনই আছে
+## What the team builds, and what already exists
 
-| দরকার | এখনকার কোন জিনিস | নতুন বানাতে হবে? |
+| Needed | What exists now | Build new? |
 |---|---|---|
-| Memory রেকর্ডের format আর spec | নেই | **হ্যাঁ — CC0 spec** |
-| ভল্ট client (DeWEB frontend) | নেই | **হ্যাঁ** |
-| Device-এ key রাখা আর সাইন করা | WebAuthn, encrypted storage (device-এর ব্যবস্থা) | জোড়া দিতে হবে |
-| Grant আর revocation-এর registry (চেইনে রেকর্ড) | নেই | **হ্যাঁ — ছোট, signed রেকর্ডের ব্যবস্থা** |
-| Encryption | বিদ্যমান, যাচাই করা library, নতুন cryptography না | লাইব্রেরি বাছাই টিম করবে |
-| Encrypted রেকর্ড রাখা | TapeRelay (Alpha, ৫ node) | না |
-| DeWEB-এ প্রকাশ | TapeKit, HashPort (সর্বোচ্চ ৮.৪ MB) | না |
-| চেইনে anchor | বিদ্যমান contract ব্যবস্থা | anchor লেখার অংশটুকু |
-| Local embedding index | Client-এ বানানো হয়, সার্ভারে পাঠানো হয় না | মডেল বাছাই টিম করবে |
-| Agent integration | TapeAPI-র agent ব্যবস্থা | Grant দিয়ে পড়ার জোড়াটা |
+| Memory record format and spec | Nothing | **Yes — CC0 spec** |
+| Vault client (DeWEB frontend) | Nothing | **Yes** |
+| Holding a key on the device and signing | WebAuthn, encrypted storage (the device's own facilities) | Wire it together |
+| Grant and revocation registry (records on-chain) | Nothing | **Yes — a small signed-record system** |
+| Encryption | Existing, audited libraries — no new cryptography | The team picks the library |
+| Storing encrypted records | TapeRelay (Alpha, 5 nodes) | No |
+| Publishing on DeWEB | TapeKit, HashPort (max 8.4 MB) | No |
+| Anchoring on-chain | Existing contract facilities | Only the anchor-writing part |
+| Local embedding index | Built on the client, never sent to a server | The team picks the model |
+| Agent integration | TapeAPI's agent facilities | The grant-based read wiring |
 
-লক্ষ করার বিষয়: কোনো central server লাগছে না। সব কাজ client-এ, TapeRelay-তে আর চেইনে।
+Worth noting: no central server is needed. All the work happens on the client, on TapeRelay, and on-chain.
 
-## টেস্ট পরিকল্পনা, যাচাই ছাড়া প্রকাশ না
+## Test plan: no release without verification
 
-চার স্তরে টেস্ট লাগবে।
+Four layers of tests are needed.
 
-- Unit test — রেকর্ড সাইন করা আর যাচাই, chain যাচাই, grant যাচাই, revocation cascade, key মুছে ফেলার পর decrypt ফেল করে কিনা।
-- Tamper test — ডেটা, সাইন বা hash-এর যেকোনো একটা বদলালে verify ফেল করে কিনা, আর ফেল করলে আসল ডেটা অপরিবর্তিত থাকে কিনা।
-- Sync test — দুইটা device-এ একই রেকর্ড, একই Merkle root; একটা device offline লিখে আবার online এলে sync হয় কিনা।
-- Recovery test — backup phrase দিয়ে ফেরত আনা, rotation, delegated device বাতিল করা।
-- Demo test — ব্রাউজার clear করে, অন্য device-এ খুলে, TapeRelay বন্ধ করে local copy দিয়ে চালিয়ে, তিনটা প্রমাণ হাতে চালিয়ে দেখা।
+- Unit tests — signing and verifying records, chain verification, grant verification, revocation cascade, decrypt failing after a key is deleted.
+- Tamper tests — changing any one of the data, signature, or hash makes verification fail, and the real data stays unchanged when it fails.
+- Sync tests — the same record and the same Merkle root on two devices; one device writes offline and syncs when it comes back online.
+- Recovery tests — restoring from the backup phrase, rotation, revoking a delegated device.
+- Demo tests — clearing the browser, opening on another device, running on a local copy with TapeRelay down, running the three proofs by hand.
 
-একটা সত্যি কথা: TapeRelay এখন Alpha-তে আছে, তাই relay বদলালে ভল্টের storage অংশও বদলাতে হতে পারে, এটা মেনে নিয়েই এগোতে হবে।
+One honest point: TapeRelay is in Alpha now, so if the relay changes, the vault's storage part may have to change too — proceed knowing that.
 
-## প্রকাশ আর উপস্থাপন
+## Publishing and presenting
 
-প্রকাশের পথটা সহজ রাখতে হবে, পরে যখন টিম বা builder বানাবে।
+Keep the publishing path simple, for when the team or a builder builds it later.
 
-1. Code GitHub-এ, MIT license-এ, README-তে সমস্যা, সমাধান আর চালানোর নিয়ম।
-2. Spec আলাদা করে, CC0-তে, যাতে যে কেউ compatible client বানাতে পারে।
-3. লাইভ ডেমো GitHub Pages-এ, যাতে লিংকে ক্লিক করলেই যে কেউ তিনটা প্রমাণ চালিয়ে দেখতে পারে।
-4. চেইনে কিছু deploy না করে, wallet না লাগিয়ে, গ্যাস ছাড়া ডেমো চালানো যায়, যাতে যে কেউ বাধা ছাড়াই পরীক্ষা করতে পারে।
-5. X পোস্টে প্রথমে Blonskr-এর প্রশ্নটা, তারপর সমাধানটা, তারপর ডেমোর লিংক আর GitHub লিংক, শেষে টিমের জন্য খোলা প্রশ্নটা।
+1. Code on GitHub, MIT license, with the problem, the solution, and how to run it in the README.
+2. The spec separately, CC0, so anyone can build a compatible client.
+3. A live demo on GitHub Pages, so anyone can click a link and run the three proofs.
+4. The demo runs without deploying anything on-chain, without a wallet, without gas, so anyone can try it without friction.
+5. In the X post: first Blonskr's question, then the solution, then the demo link and the GitHub link, and finally the open question for the team.
 
-পোস্টে বাড়িয়ে কিছু বলা যাবে না। যা ডেমোতে দেখানো যায়, শুধু সেটাই দাবি করা যাবে।
+Nothing may be exaggerated in the post. Only what the demo can show may be claimed.
 
-## ঝুঁকি আর সীমা, যা লুকানো হবে না
+## Risks and limits, not hidden
 
-| ঝুঁকি | কী হবে | সামলানোর উপায় |
+| Risk | What happens | How to handle it |
 |---|---|---|
-| Privacy-তে একটা ভুল | একবার memory leak হলে আর কেউ কখনো এখানে memory রাখবে না | Encryption আর consent check-এর আলাদা audit, ছোট beacon, open code |
-| ভুল বা বিষাক্ত memory | Agent ভুল memory-র উপর ভুল কাজ করবে | Provenance বাধ্যতামূলক, লেখক আলাদা, source revoke করলে cascade, core memory-তে ঢুকতে human confirmation |
-| Key হারিয়ে যাওয়া | সারাজীবনের memory চিরকালের জন্য যাবে | Backup phrase onboarding-এ, multi-device pairing, social recovery, প্রথম screen-এ সাদা ভাষায় সতর্কবার্তা |
-| কেউ ব্যবহার না করা | Notes অ্যাপ বা ChatGPT memory-ই যথেষ্ট মনে হলে ভল্ট ফাঁকা থাকবে | উত্তর এক বাক্যে হতে হবে — "তোমার memory, তোমার চাবি, প্রমাণ সহ" — সেটা না বোঝা গেলে ভল্ট ব্যর্থ |
-| ভুলে যাওয়া বনাম hash chain | মুছে ফেলার গল্প না টিকলে user আর regulator দুজনেই বলবে | Crypto-shredding-এর guarantee স্পষ্ট করে বলা, কী প্রমাণ করা যায় আর কী যায় না |
-| TapeRelay-র উপর নির্ভরতা | ৫টা node, একটা টিম, Alpha — storage স্তর এখনো centralized | মালিকের local copy, on-chain anchor, দ্বিতীয় backend |
-| BEM-এর flow পাতলা | Storage আর agent read ছাড়া বড় demand নেই | যা ফ্রি আর যা paid, সেটা স্পষ্ট করা, BEM sink-এর মিথ্যা প্রতিশ্রুতি না দেওয়া |
+| One privacy mistake | If memory leaks once, nobody will ever keep memories here again | A separate audit of encryption and consent checks, a small beacon, open code |
+| Wrong or poisoned memory | An agent acts wrongly on wrong memory | Provenance mandatory, authors separated, source revocation cascades, human confirmation to enter core memory |
+| A lost key | A lifetime of memories is gone forever | Backup phrase in onboarding, multi-device pairing, social recovery, plain-language warning on the first screen |
+| Nobody uses it | If a notes app or ChatGPT memory feels enough, the vault stays empty | The answer must fit in one sentence — "your memory, your key, with proof" — if that is not understood, the vault fails |
+| Forgetting vs the hash chain | If the deletion story does not hold, users and regulators will both say so | State the crypto-shredding guarantee clearly: what can be proven and what cannot |
+| Dependence on TapeRelay | 5 nodes, one team, Alpha — the storage tier is still centralized | The owner's local copy, the on-chain anchor, a second backend |
+| Thin BEM flow | No big demand beyond storage and agent reads | Say clearly what is free and what is paid; never promise a false BEM sink |
 
-### একটা সত্যি কথা, token নিয়ে
+### One honest point, about the token
 
-এই concept BEM-কে ecosystem-এর কাজের token হিসাবে ধরে নিয়েছে, কারণ tapeout.net-এর নিজের PoD পেজের শিরোনাম "$BEM Proof of Design Mining" আর mining-এর পুরো ব্যবস্থাটাই BEM ঘিরে। কিন্তু @TapeOutWorld-এর ২৫ ও ২৯ অক্টোবর ২০২৬-এর post-এ বলা হয়েছে TapeOut কখনো কোনো token launch করে নাই আর এমন দাবি ভুয়া।
+This concept treats BEM as the ecosystem's working token, because tapeout.net's own PoD page is titled "$BEM Proof of Design Mining" and the whole mining system runs on BEM. But @TapeOutWorld's posts of 25 and 29 October 2026 said TapeOut never launched any token, and any such claim is fake.
 
-দুটো কথা একসাথে সত্য হতে পারে না। **ভল্ট বানানোর আগে টিমের একটা পরিষ্কার, একটাই বক্তব্য দরকার BEM নিয়ে।** সেটা না হলে যেকোনো BEM-খরচের জিনিসই এই বিভ্রান্তির মধ্যে পড়বে — এটা এই concept-এর সমস্যা না, পুরো ecosystem-এর সবচেয়ে বড় অমীমাংসিত বিষয়।
+Both statements cannot be true at once. **Before the vault is built, the team needs one clear, single statement on BEM.** Without it, anything that costs BEM falls into this confusion — this is not this concept's problem, it is the whole ecosystem's biggest unresolved question.
 
-## টিমকে ঠিক করতে হবে (খোলা প্রশ্ন)
+## Open questions for the team
 
-1. Encryption-এর লাইব্রেরি আর অ্যালগরিদম কোনটা — যাচাই করা জিনিসই নিতে হবে, নতুন cryptography বানানো যাবে না।
-2. Rotation spec-এর বিস্তারিত — rotation statement-এর আকার, social recovery-র quorum কত, game আর agent কীভাবে জানবে key বদলেছে।
-3. Delegation format — device key-র scope, মেয়াদ, revocation যাচাইয়ের নিয়ম।
-4. Anchor কত ঘন ঘন হবে — প্রত্যেক লেখায়, নাকি নির্দিষ্ট সময় পর পর। খরচ বনাম সতেজতার tradeoff।
-5. BEM-এর ভাগ — কতটা burn, কতটা node operator আর verifier-দের।
-6. TapeRelay বন্ধ থাকলে দ্বিতীয় backend কোনটা।
-7. নাম — Human-Memory Vault working name, টিম চাইলে বদলাতে পারে।
-8. "ভুলে যাওয়া"-র প্রমাণের আকার — key-deletion receipt কেমন হবে, কী যাচাই করা যাবে।
-9. BEM নিয়ে টিমের একটাই বক্তব্য — উপরের token অংশ দেখো।
+1. Which encryption library and algorithm — it must be an audited one; no new cryptography may be invented.
+2. The rotation spec in detail — the shape of a rotation statement, the social-recovery quorum, how games and agents learn that a key changed.
+3. The delegation format — a device key's scope, expiry, and revocation-checking rules.
+4. How often to anchor — on every write, or at fixed intervals. The cost vs freshness trade-off.
+5. BEM's split — how much is burned, how much goes to node operators and verifiers.
+6. Which second backend if TapeRelay is down.
+7. The name — Human-Memory Vault is a working name; the team may change it.
+8. The shape of the proof of "forgetting" — what a key-deletion receipt looks like, what can be verified.
+9. One single team statement on BEM — see the token section above.
 
-## সাফল্য কীভাবে বোঝা যাবে
+## How to tell whether it succeeded
 
-ভল্ট সফল হয়েছে কিনা, সেটা কথায় না, এই জিনিসগুলো দিয়ে বোঝা যাবে।
+Whether the vault succeeded is not judged by words, but by these things.
 
-- Phase 0-তে মানুষ আসলেই প্রতিদিন memory লেখে, আর agent memory পেয়ে চোখে পড়ার মতো ভালো কাজ করে।
-- Phase 1-এ তিনটা প্রমাণ যে কেউ নিজে চালিয়ে একই ফল পায় — থাকে, অন্য device-এ দেখা যায়, বদলালে ধরা পড়ে।
-- Phase 2-তে মুছে ফেলা memory আর পড়া যায় না, আর একটা semantic fact তার episode গুলো থেকে বানানো যায়।
-- Phase 3-এ দ্বিতীয় একটা agent বা অ্যাপ একই ভল্ট ব্যবহার করতে পারে, কোড না বদলে।
-- সব টেস্ট পাস করে, লাইভ relay দিয়েও।
+- In Phase 0, people actually write memories every day, and agents do visibly better work with memory.
+- In Phase 1, anyone can run the three proofs themselves and get the same result — it survives, it shows on another device, tampering is caught.
+- In Phase 2, a deleted memory can no longer be read, and a semantic fact can be built from its episodes.
+- In Phase 3, a second agent or app can use the same vault without changing the code.
+- All tests pass, including against a live relay.
 
-শেষের দুইটা হলেই বোঝা যাবে এটা একটা অ্যাপ না, একটা স্তর। একটা স্তর একবার বসলে তার উপর অনেক কিছু ওঠে — agent-রা যার memory ব্যবহার করে, সেটাই AI-native internet-এর memory স্তর।
+Once the last two hold, it is clear this is not an app but a layer. Once a layer is in place, many things are built on it — the agents that use memory are what make the AI-native internet's memory layer.
 
-## সোর্স
+## Sources
 
-- Blonskr, ৫ নভেম্বর ২০২৬, @susanryanlin-কে জবাব — https://x.com/Blonskr/status/2118418603389423878, https://x.com/Blonskr/status/2118424300336365971, https://x.com/Blonskr/status/2118432339177164984 (live browser check, ৬ ডিসেম্বর ২০২৬)
-- Blonskr, TapeSwarm draft, ৩০ নভেম্বর ২০২৬, "群体记忆" — https://x.com/Blonskr/status/2127367026813603980
-- Blonskr, ২ ডিসেম্বর ২০২৬, explore → consolidate → upgrade-memory loop
-- tapeout.link, ১০৭ site, ৯ category (live check, ৬ ডিসেম্বর ২০২৬)
-- TapeRelay — https://www.taperelay.com (Alpha, ৫ node, 1 MiB chunk, 5 GiB ফ্রি, ৩০ দিন)
+- Blonskr, 5 November 2026, replies to @susanryanlin — https://x.com/Blonskr/status/2118418603389423878, https://x.com/Blonskr/status/2118424300336365971, https://x.com/Blonskr/status/2118432339177164984 (live browser check, 6 December 2026)
+- Blonskr, TapeSwarm draft, 30 November 2026, "群体记忆" — https://x.com/Blonskr/status/2127367026813603980
+- Blonskr, 2 December 2026, explore → consolidate → upgrade-memory loop
+- tapeout.link, 107 sites, 9 categories (live check, 6 December 2026)
+- TapeRelay — https://www.taperelay.com (Alpha, 5 nodes, 1 MiB chunks, 5 GiB free, 30 days)
 - TapeKit — https://github.com/TapeOutProtocol/TapeKit · https://tapekit.org
 - Mem0 — https://planml.com/articles/mem0
 - Letta / Zep / Graphiti — https://dataaspirant.com/blog/mem0-vs-letta-vs-zep/
 - CheeseDB — https://about.snowtraces.com/zh/items/art-7619b129-7a1
 - FornixDB — https://itdtllc.com/ai-memory/ · Cerememory — https://www.producthunt.com/products/cerememory · HawkinsDB — MIT, neuroscience-inspired
-- এই workspace-এর গবেষণা: `research_notes/human-memory-vault-deep-research-20261206/report.md`, `research_notes/asked-for-ideas-20261206/report.md`, `research_notes/tapepass-no-login-20261206/report.md`, `research_notes/tapemetrics-deep-research-20261206/report.md`
+- Research in this workspace: `research_notes/human-memory-vault-deep-research-20261206/report.md`, `research_notes/asked-for-ideas-20261206/report.md`, `research_notes/tapepass-no-login-20261206/report.md`, `research_notes/tapemetrics-deep-research-20261206/report.md`
 
-এই ডকুমেন্টের তথ্য ৬ ডিসেম্বর ২০২৬-এর গবেষণার উপর দাঁড়িয়ে। BEM-এর ফি-র কোনো সংখ্যা এখানে বানানো হয়নি — যা ফ্রি আর যা paid, সেটাই বলা হয়েছে, ভাগের অনুপাত টিম ঠিক করবে।
+The information in this document stands on research from 6 December 2026. No BEM fee numbers were invented here — only what is free and what is paid is stated; the team decides the split.
+
+---
+
+*English translation of the original Bengali concept document. The Bengali original is the author's own copy and is unchanged.*
